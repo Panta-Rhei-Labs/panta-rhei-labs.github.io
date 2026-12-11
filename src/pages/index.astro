@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import Site from '../layouts/Site.astro';
+import Listing from '../components/Listing.astro';
+import { description } from '../lib/catalog';
+import valley from '../../artwork/valley.png';
+import night from '../../artwork/night.png';
+---
+<Site>
+  <section class="hero" aria-labelledby="name">
+    <div class="intro">
+      <h1 id="name">Panta Rhei Labs</h1>
+      <p>{description}</p>
+    </div>
+    <Image class="day" src={valley} alt="" loading="eager" fetchpriority="high" quality={94} />
+    <Image class="night" src={night} alt="" quality={94} />
+  </section>
+  <div class="columns">
+    <Listing section="notes" preview/>
+    <Listing section="research" preview/>
+  </div>
+</Site>

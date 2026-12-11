@@ -1,0 +1,160 @@
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { test } from 'node:test';
+import { load } from 'cheerio';
+import { XMLParser } from 'fast-xml-parser';
+
+function read(path) {
+  return readFileSync(new URL('../dist/' + path, import.meta.url), 'utf8');
+}
+
+const catalog = JSON.parse(read('catalog.json'));
+const sitemap = read('sitemap.xml');
+const guide = read('llms.txt');
+const feed = read('rss.xml');
+const origin = new URL(read('robots.txt').match(/Sitemap: (\S+)/)[1]).origin;
+
+test('every static page has a single canonical URL and discoverable HTML', () => {
+  const pages = readdirSync(new URL('../dist/', import.meta.url), { recursive: true })
+    .filter(name => name.endsWith('index.html'));
+  assert.equal(pages.length, new Set([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1])).size);
+  for (const page of pages) {
+    const url = new URL(page.slice(0, -'index.html'.length), origin).href;
+    const html = read(page);
+    assert.ok(sitemap.includes('<loc>' + url + '</loc>'), page);
+    assert.equal(html.match(/rel="canonical"/g)?.length, 1, page);
+    assert.ok(html.includes('rel="canonical" href="' + url + '"'), page);
+    assert.ok(html.includes('property="og:url" content="' + url + '"'), page);
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1, page);
+    assert.match(html, /name="is-agentic-site-type" content="content"/);
+    assert.match(html, /<main[^>]*>[\s\S]+<\/main>/);
+  }
+  assert.match(read('404.html'), /noindex/);
+  assert.ok(!sitemap.includes('/404'));
+});
+
+test('the guide, catalog and RSS contain only published posts', () => {
+  const entries = readdirSync(new URL('../dist/', import.meta.url), { recursive: true })
+    .filter(name => /^notes\/.+\/index\.html$/.test(name));
+  assert.equal(catalog.length, entries.length);
+  assert.equal((feed.match(/<item>/g) ?? []).length, entries.length);
+  assert.equal(new Set(catalog.map(item => item.url)).size, entries.length);
+  for (const item of catalog) {
+    assert.equal(new URL(item.url).origin, origin);
+    assert.ok(guide.includes('](' + item.markdown + ')'));
+    const path = new URL(item.url).pathname.slice(1);
+    assert.ok(read(path + 'index.html').includes('type="text/markdown" href="' + item.markdown + '"'));
+    const markdown = read(new URL(item.markdown).pathname.slice(1));
+    assert.ok(markdown.startsWith('# ' + item.title + '\n'));
+    assert.ok(markdown.includes('Source: ' + item.url));
+    assert.equal(item.draft, false);
+    assert.equal(item.kind, 'note');
+    assert.ok(feed.includes(item.url));
+  }
+});
+
+test('home and section pages agree about available work', () => {
+  const home = read('index.html');
+  const notes = read('notes/index.html');
+  const research = read('research/index.html');
+  assert.match(home, /href="\/notes\/">Notes from the Frontier</);
+  assert.match(home, /href="\/research\/">Research</);
+  assert.match(notes, /<h1>Notes from the Frontier<\/h1>/);
+  assert.match(research, /<h1>Research<\/h1>/);
+  assert.equal(notes.includes('Coming soon'), catalog.length === 0);
+  assert.equal((home.match(/Coming soon/g) ?? []).length,
+    Number(notes.includes('Coming soon')) + Number(research.includes('Coming soon')));
+  for (const page of ['index', 'notes/index', 'research/index']) {
+    const html = load(read(page + '.html'));
+    const md = read(page + '.md');
+    assert.equal((md.match(/Coming soon/g) ?? []).length, html('.section-head span').length);
+    for (const entry of html('.entry').toArray()) {
+      assert.ok(md.includes('](' + origin + html(entry).attr('href') + ')'));
+    }
+  }
+  assert.match(notes, /href="\/rss.xml"/);
+  assert.match(research, /href="https:\/\/github.com\/Panta-Rhei-Labs"/);
+});
+
+test('the homepage ends with Notes and Research in both formats', () => {
+  const $ = load(read('index.html'));
+  const sections = ['Notes from the Frontier', 'Research'];
+  assert.deepEqual($('main h2').toArray().map(el => $(el).text()), sections);
+  assert.ok($('main').children().last().hasClass('columns'));
+  const headings = read('index.md').split('\n').filter(line => line.startsWith('## '));
+  assert.deepEqual(headings, sections.map((title, i) =>
+    '## [' + title + '](' + origin + ['/notes/', '/research/'][i] + ')'));
+});
+
+test('all main pages have useful text and sequential headings without scripts', () => {
+  for (const path of ['', 'about/', 'notes/', 'research/', 'contact/', 'privacy/']) {
+    const $ = load(read(path + 'index.html'));
+    $('script, style, svg, [hidden], template, noscript').remove();
+    const main = $('main');
+    const text = main.find('p').text().replace(/\s+/g, ' ').trim();
+    if (path) assert.ok(text.length >= 500, path + ' has ' + text.length + ' characters');
+    const levels = main.find('h1,h2,h3,h4,h5,h6').toArray().map(el => Number(el.name[1]));
+    assert.equal(levels[0], 1);
+    assert.ok(levels.slice(1).every((level, i) => level > 1 && level <= levels[i] + 1));
+    const link = origin + '/' + path + 'index.md';
+    assert.equal($('link[rel="alternate"][type="text/markdown"]').attr('href'), link);
+    const md = read(path + 'index.md');
+    assert.ok(md.startsWith('# ' + main.find('h1').text() + '\n'));
+    assert.ok(md.includes('Source: ' + origin + '/' + path + '\n'));
+    assert.ok(guide.includes('](' + link + ')'));
+    const plain = md.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replaceAll(/[*`]/g, '');
+    for (const p of main.find('p').toArray()) {
+      assert.ok(plain.includes($(p).text().trim()), 'Missing paragraph in ' + link);
+    }
+    for (const url of ['/contact/', '/privacy/', '/' + path + 'index.md']) {
+      assert.equal($('footer a[href="' + url + '"]').length, 1);
+    }
+  }
+});
+
+test('the publisher describes the lab, public contact channel and visible research topics', () => {
+  const $ = load(read('index.html'));
+  const schema = JSON.parse($('script[type="application/ld+json"]').text());
+  assert.equal(schema['@type'], 'WebSite');
+  const lab = schema.publisher;
+  assert.equal(lab['@type'], 'ResearchOrganization');
+  assert.equal(lab.name, 'Panta Rhei Labs');
+  assert.equal(lab.description, $('main .intro p').text());
+  assert.ok(lab.description.length > 50);
+  assert.equal(lab.contactPoint['@type'], 'ContactPoint');
+  assert.equal(lab.contactPoint.url, origin + '/contact/');
+  assert.ok(lab.contactPoint.contactType);
+  assert.doesNotMatch(JSON.stringify(lab), /coming soon/i);
+  assert.match($('title').text(), /Panta Rhei Labs.*AI research lab/);
+  assert.deepEqual($('meta[name="keywords"]').attr('content').split(', '), lab.knowsAbout);
+  for (const topic of lab.knowsAbout) assert.ok($('main').text().includes(topic));
+
+  const contact = load(read('contact/index.html'));
+  assert.match(contact('main').text(), /Email and postal contact details are coming soon/);
+  assert.equal(contact('main a[href="https://github.com/Panta-Rhei-Labs/panta-rhei-labs.github.io/issues"]').length, 1);
+  const privacy = load(read('privacy/index.html'));
+  assert.match(privacy('main').text(), /local storage.*theme/);
+  assert.match(privacy('main').text(), /IP addresses/);
+  assert.equal(privacy('main a[href*="docs.github.com/"]').length, 2);
+});
+
+test('discovery files are parseable, give retrieval instructions and point to built resources', () => {
+  const parser = new XMLParser();
+  assert.ok(parser.parse(sitemap).urlset.url.some(entry => entry.loc === origin + '/'));
+  assert.equal(parser.parse(feed).rss.channel.link, origin + '/');
+  assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
+  assert.match(guide, /^# Panta Rhei Labs\n\n> .+\n\n## When to use this\n/);
+  assert.match(guide, /research\/index\.md.*continual learning/i);
+  assert.match(guide, /catalog\.json.*GET.*empty array.*markdown.*cite.*url/i);
+  for (const section of guide.split('\n## ').slice(1)) {
+    assert.match(section, /^[^\n]+\n\n(- \[.+?\]\(https:\/\/.+?\).*\n)+$/m);
+  }
+  for (const [, href] of guide.matchAll(/\]\(([^)]+)\)/g)) {
+    const url = new URL(href);
+    if (url.origin === origin) assert.ok(read(url.pathname.slice(1)).trim());
+  }
+  assert.match(read('404.md'), /^# Page not found\n\n.{20,}.*\]\(\/llms\.txt\)/);
+  const missing = load(read('404.html'));
+  for (const href of ['/llms.txt', '/sitemap.xml']) assert.equal(missing('main a[href="' + href + '"]').length, 1);
+  assert.equal(missing('link[type="text/markdown"]').attr('href'), origin + '/404.md');
+});

@@ -1,0 +1,46 @@
+---
+import { articles, displayDate, github } from '../lib/catalog';
+import { sections } from '../lib/pages';
+import Icon from './Icon.astro';
+import SectionArt from './SectionArt.astro';
+
+interface Props {
+  section: 'notes' | 'research';
+  preview?: boolean;
+}
+const { section, preview = false } = Astro.props;
+const notes = section === 'notes';
+const entries = notes ? await articles() : [];
+const { title, summary, copy: { Content } } = sections[section];
+const Heading = preview ? 'h2' : 'h1';
+const EntryHeading = preview ? 'h3' : 'h2';
+---
+<section class="listing">
+  <header class="section-head">
+    <Heading>{preview ? <a href={`/${section}/`}>{title}</a> : title}</Heading>
+    {entries.length === 0 ? <span>Coming soon</span> : preview && (
+      <a href="/notes/" aria-label="View all notes">View all <Icon name="arrow" size={16}/></a>
+    )}
+  </header>
+  {entries.length === 0 ? (
+    <div class="upcoming">
+      <SectionArt {section} />
+      <div>
+        <p>{summary}</p>
+        {!preview && (notes
+          ? <a href="/rss.xml"><Icon name="rss" size={16}/> Subscribe via RSS</a>
+          : <a href={github}><Icon name="github" size={16}/> Follow us on GitHub <Icon name="external" size={13}/></a>)}
+      </div>
+    </div>
+  ) : entries.slice(0, preview ? 3 : undefined).map(({ id, data }) => (
+    <a class="entry" href={`/notes/${id}/`}>
+      <div class="meta">
+        <time datetime={data.date.toISOString()}>{displayDate(data.date)}</time>
+        <span>{data.category}</span>
+      </div>
+      <EntryHeading class="entry-title">{data.title}</EntryHeading>
+      <p>{data.summary}</p>
+    </a>
+  ))}
+  {!preview && <div class="prose"><Content /></div>}
+</section>

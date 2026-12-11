@@ -1,0 +1,26 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { articles, displayDate } from '../../lib/catalog';
+import Site from '../../layouts/Site.astro';
+import Icon from '../../components/Icon.astro';
+
+export async function getStaticPaths() {
+  return (await articles({ includeDrafts: true })).map(entry => ({ params: { id: entry.id }, props: { entry } }));
+}
+interface Props { entry: CollectionEntry<'research'> }
+const { entry } = Astro.props;
+const { title, summary, category, date, author, draft } = entry.data;
+const { Content } = await render(entry);
+---
+<Site {title} {summary} {author} {draft} published={draft ? undefined : date}>
+  <article class="page">
+    <a class="back" href="/notes/"><Icon name="back" size={16} /> Notes from the Frontier</a>
+    <h1>{title}</h1>
+    <div class="meta">
+      {author && <span>{author}</span>}
+      <time datetime={date.toISOString()}>{displayDate(date)}</time>
+      <span>{draft ? "Draft" : category}</span>
+    </div>
+    <div class="prose"><Content /></div>
+  </article>
+</Site>
