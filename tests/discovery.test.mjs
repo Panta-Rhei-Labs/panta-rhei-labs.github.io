@@ -35,7 +35,7 @@ test('every static page has a single canonical URL and discoverable HTML', () =>
 
 test('the guide, catalog and RSS contain only published posts', () => {
   const entries = readdirSync(new URL('../dist/', import.meta.url), { recursive: true })
-    .filter(name => /^notes\/.+\/index\.html$/.test(name));
+    .filter(name => /^(notes|research)\/.+\/index\.html$/.test(name));
   assert.equal(catalog.length, entries.length);
   assert.equal((feed.match(/<item>/g) ?? []).length, entries.length);
   assert.equal(new Set(catalog.map(item => item.url)).size, entries.length);
@@ -48,8 +48,22 @@ test('the guide, catalog and RSS contain only published posts', () => {
     assert.ok(markdown.startsWith('# ' + item.title + '\n'));
     assert.ok(markdown.includes('Source: ' + item.url));
     assert.equal(item.draft, false);
-    assert.equal(item.kind, 'note');
+    assert.equal(item.kind, item.section === 'notes' ? 'note' : 'research');
+    assert.ok(path.startsWith(item.section + '/'));
     assert.ok(feed.includes(item.url));
+  }
+});
+
+test('the Board note and Falcon study link to their illustrations and their section', () => {
+  for (const path of ['notes/collaboration-board/', 'research/falcon/']) {
+    const article = load(read(path + 'index.html'));
+    const section = path.split('/')[0];
+    assert.equal(article('article .meta a').attr('href'), '/' + section + '/');
+    const image = article('article img').first();
+    assert.ok(image.attr('alt')?.trim());
+    const src = new URL(image.attr('src'), origin + '/' + path);
+    assert.equal(src.origin, origin);
+    assert.match(read(src.pathname.slice(1)), /<svg\b/);
   }
 });
 
@@ -61,7 +75,12 @@ test('home and section pages agree about available work', () => {
   assert.match(home, /href="\/research\/">Research</);
   assert.match(notes, /<h1>Notes from the Frontier<\/h1>/);
   assert.match(research, /<h1>Research<\/h1>/);
-  assert.equal(notes.includes('Coming soon'), catalog.length === 0);
+  for (const section of ['notes', 'research']) {
+    const expected = catalog.filter(item => item.section === section).map(item => new URL(item.url).pathname);
+    const listing = load(read(section + '/index.html'));
+    assert.equal(listing('.section-head span').length, Number(!expected.length));
+    assert.deepEqual(listing('.entry').toArray().map(el => listing(el).attr('href')), expected);
+  }
   assert.equal((home.match(/Coming soon/g) ?? []).length,
     Number(notes.includes('Coming soon')) + Number(research.includes('Coming soon')));
   for (const page of ['index', 'notes/index', 'research/index']) {

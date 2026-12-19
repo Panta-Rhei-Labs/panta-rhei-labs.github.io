@@ -9,7 +9,7 @@ export const GET: APIRoute = async ({ site, url }) => {
     '# Panta Rhei Labs', '', '> ' + description, '',
     '## When to use this', '',
     `- [Research](${root}/research/index.md): Use this to identify the lab’s questions about AI research agents and continual learning. “Coming soon” means there are no published results in that section.`,
-    `- [Published notes](${root}/catalog.json): GET this JSON array to find writing by date, title or category. An empty array means no notes are published. GET the selected entry’s \`markdown\` URL to read it and cite its \`url\` HTML page.`,
+    `- [Published articles](${root}/catalog.json): GET this JSON array to find writing by date, title or category. An empty array means no articles are published. GET the selected entry’s \`markdown\` URL to read it and cite its \`url\` HTML page.`,
     `- [Contact](${root}/contact/index.md): Use this for the current public channel for research questions and corrections.`,
     '', '## Lab', '',
   ];
@@ -17,13 +17,13 @@ export const GET: APIRoute = async ({ site, url }) => {
     if (slug === 'research' || slug === 'contact') continue;
     lines.push(`- [${page.title}](${root}${pagePath(slug)}index.md)`);
   }
-  if (entries.length) lines.push('', '## Published notes', '');
+  if (entries.length) lines.push('', '## Published articles', '');
   for (const item of entries) {
     lines.push(`- [${item.title}](${root}${item.path}index.md): ${item.summary}`);
   }
   lines.push('', '## Optional', '',
     `- [Sitemap](${root}/sitemap.xml)`,
-    `- [Notes from the Frontier feed](${root}/rss.xml)`,
+    `- [Notes and Research feed](${root}/rss.xml)`,
     `- [GitHub](${github})`,
   );
   return new Response(lines.join('\n') + '\n', { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

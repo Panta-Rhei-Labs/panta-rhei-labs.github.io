@@ -6,4 +6,4 @@ Given a fixed amount of compute, which run would teach us the most? We’re inte
 
 A model can improve on a new task and quietly lose ground on an old one. We want to measure both changes throughout training and see how much the order of the tasks matters.
 
-We’ll list studies here when we have results to share. For the questions and reading behind a study, see [Notes from the Frontier](/notes/).
+For the questions and reading behind these experiments, see [Notes from the Frontier](/notes/). Each published study links to its methods and the code or data you can use to check it.

@@ -1,21 +1,23 @@
 ---
 import { render, type CollectionEntry } from 'astro:content';
 import { articles, displayDate } from '../../lib/catalog';
+import { sections } from '../../lib/pages';
+import ArticleMotion from '../../components/ArticleMotion.astro';
 import Site from '../../layouts/Site.astro';
 import Icon from '../../components/Icon.astro';
 
 export async function getStaticPaths() {
-  return (await articles({ includeDrafts: true })).map(entry => ({ params: { id: entry.id }, props: { entry } }));
+  return (await articles({ includeDrafts: true })).map(entry => ({ params: { section: entry.data.section, id: entry.id }, props: { entry } }));
 }
 interface Props { entry: CollectionEntry<'research'> }
 const { entry } = Astro.props;
-const { title, summary, category, date, author, draft } = entry.data;
+const { section, title, summary, category, date, author, draft } = entry.data;
 const { Content } = await render(entry);
 ---
 <Site {title} {summary} {author} {draft} published={draft ? undefined : date}>
   <article class="page">
     <div class="meta">
-      <a href="/notes/"><Icon name="back" size={16} /> Notes from the Frontier</a>
+      <a href={`/${section}/`}><Icon name="back" size={16} /> {sections[section].title}</a>
       <time datetime={date.toISOString()}>{displayDate(date)}</time>
     </div>
     <h1>{title}</h1>
@@ -25,4 +27,5 @@ const { Content } = await render(entry);
     </div>
     <div class="prose"><Content /></div>
   </article>
+  <ArticleMotion />
 </Site>
