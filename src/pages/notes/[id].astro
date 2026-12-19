@@ -14,11 +14,13 @@ const { Content } = await render(entry);
 ---
 <Site {title} {summary} {author} {draft} published={draft ? undefined : date}>
   <article class="page">
-    <a class="back" href="/notes/"><Icon name="back" size={16} /> Notes from the Frontier</a>
-    <h1>{title}</h1>
     <div class="meta">
-      {author && <span>{author}</span>}
+      <a href="/notes/"><Icon name="back" size={16} /> Notes from the Frontier</a>
       <time datetime={date.toISOString()}>{displayDate(date)}</time>
+    </div>
+    <h1>{title}</h1>
+    <div class="byline">
+      {author && <span>{author}</span>}
       <span>{draft ? "Draft" : category}</span>
     </div>
     <div class="prose"><Content /></div>

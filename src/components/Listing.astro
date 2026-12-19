@@ -12,27 +12,34 @@ const { section, preview = false } = Astro.props;
 const notes = section === 'notes';
 const entries = notes ? await articles() : [];
 const { title, summary, copy: { Content } } = sections[section];
-const Heading = preview ? 'h2' : 'h1';
+const empty = entries.length === 0;
 const EntryHeading = preview ? 'h3' : 'h2';
 ---
 <section class="listing">
-  <header class="section-head">
-    <Heading>{preview ? <a href={`/${section}/`}>{title}</a> : title}</Heading>
-    {entries.length === 0 ? <span>Coming soon</span> : preview && (
-      <a href="/notes/" aria-label="View all notes">View all <Icon name="arrow" size={16}/></a>
-    )}
-  </header>
-  {entries.length === 0 ? (
-    <div class="upcoming">
+  {preview ? (
+    <header class="section-head topic">
       <SectionArt {section} />
       <div>
-        <p>{summary}</p>
-        {!preview && (notes
-          ? <a href="/rss.xml"><Icon name="rss" size={16}/> Subscribe via RSS</a>
-          : <a href={github}><Icon name="github" size={16}/> Follow us on GitHub <Icon name="external" size={13}/></a>)}
+        <h2><a href={`/${section}/`}>{title}</a></h2>
+        {empty && (
+          <>
+            <p>{summary}</p>
+            <span>Coming soon</span>
+          </>
+        )}
       </div>
-    </div>
-  ) : entries.slice(0, preview ? 3 : undefined).map(({ id, data }) => (
+    </header>
+  ) : (
+    <header class="section-head">
+      <div class="meta">
+        <a href="/"><Icon name="back" size={16}/> Panta Rhei Labs</a>
+        {empty && <span>Coming soon</span>}
+      </div>
+      <h1>{title}</h1>
+      {empty && <p>{summary}</p>}
+    </header>
+  )}
+  {entries.slice(0, preview ? 3 : undefined).map(({ id, data }) => (
     <a class="entry" href={`/notes/${id}/`}>
       <div class="meta">
         <time datetime={data.date.toISOString()}>{displayDate(data.date)}</time>
@@ -42,5 +49,23 @@ const EntryHeading = preview ? 'h3' : 'h2';
       <p>{data.summary}</p>
     </a>
   ))}
-  {!preview && <div class="prose"><Content /></div>}
+  {preview && !empty && <a class="path" href="/notes/">View all notes →</a>}
+  {!preview && (
+    <>
+      <div class="prose"><Content /></div>
+      <div class="path">
+        {notes ? (
+          <>
+            <a href="/rss.xml">Subscribe via RSS ↗</a>
+            <a href="/research/">Research →</a>
+          </>
+        ) : (
+          <>
+            <a href={github}>Follow us on GitHub ↗</a>
+            <a href="/notes/">Notes →</a>
+          </>
+        )}
+      </div>
+    </>
+  )}
 </section>

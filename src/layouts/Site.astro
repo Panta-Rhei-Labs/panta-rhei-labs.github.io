@@ -13,7 +13,7 @@ interface Props {
 }
 const { title, summary = description, published, author, draft, missing } = Astro.props;
 const links = [
-  ['Home', '/'], ['Notes from the Frontier', '/notes/'], ['Research', '/research/'], ['About', '/about/'],
+  ['Home', '/'], ['Notes', '/notes/'], ['Research', '/research/'], ['About', '/about/'],
 ];
 const current = Astro.url.pathname.replace(/\/?$/, '/');
 const root = baseUrl(Astro.url, Astro.site);
@@ -83,26 +83,23 @@ const schema = {
           <a
             href={href}
             aria-current={href === current ? 'page' : href !== '/' && current.startsWith(href) ? 'location' : undefined}
-            aria-label={label}
-          >{href === '/notes/' ? <>Notes<span class="nav-subtitle"> from the Frontier</span></> : label}</a>
+          >{label}</a>
         ))}
       </nav>
-      <div class="utility">
-        <a href={github} aria-label="Panta Rhei Labs on GitHub"><Icon name="github" size={19}/><span>GitHub</span><Icon name="external" size={14}/></a>
-        <button id="theme" aria-label="Toggle dark mode" type="button">
-          <Icon name="moon" size={20}/><Icon name="sun" size={20}/>
-        </button>
-      </div>
+      <button id="theme" aria-label="Toggle dark mode" type="button">
+        <Icon name="moon" size={19}/><Icon name="sun" size={19}/>
+      </button>
     </header>
     <main id="main"><slot /></main>
     <footer>
       <span>© {new Date().getUTCFullYear()} Panta Rhei Labs</span>
       <div class="formats">
+        <a href={github} aria-label="Panta Rhei Labs on GitHub">GitHub ↗</a>
         <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
         <a href={markdown}>Markdown</a>
         <a href="/llms.txt">llms.txt</a>
-        <a href="/rss.xml"><Icon name="rss" size={15}/> RSS</a>
+        <a href="/rss.xml">RSS</a>
       </div>
     </footer>
     <script>
