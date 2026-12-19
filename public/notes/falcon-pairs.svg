@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="460" viewBox="0 0 640 460" role="img" aria-labelledby="title description">
+  <title id="title">Time saved per prompt by adaptive drafting</title>
+  <desc id="description">Fixed minus adaptive completion time, sorted fastest improvement first. Sixteen pairs improved and sixteen got slower. The longest bars on both sides represent changed outputs.</desc>
+  <style>
+    :root { --paper:#fff; --ink:#151515; --muted:#606060; --line:#d4d4d4 }
+    @media (prefers-color-scheme:dark) {
+      :root { --paper:#0f0f0f; --ink:#f5f5f5; --muted:#bcbcbc; --line:#434343 }
+    }
+    text { fill:var(--ink); font:22px monospace }
+    .small { fill:var(--muted); font-size:20px }
+    .value { text-anchor:end; font-weight:bold }
+    .ink { fill:var(--ink) }
+    .rail { stroke:var(--line); stroke-width:2 }
+    @media (prefers-reduced-motion:no-preference) {
+      #play:target .bar { transform-box:fill-box; animation:grow 1s steps(36) var(--delay) backwards }
+      #play:target .delta { transform-origin:0 202px; animation:reveal .65s ease-out var(--delay) backwards }
+      @keyframes reveal { from { transform: scaleY(0) } }
+    }
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 5L5 -1M0 10L10 0" stroke="var(--ink)" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="460" fill="var(--paper)"/>
+  <text x="68" y="27">Faster with adaptive drafts</text>
+  <text x="68" y="395">Slower with adaptive drafts</text>
+  <g class="small">
+    <path class="rail" d="M68 52H632 M68 127H632 M68 277H632 M68 352H632"/>
+    <path d="M68 202H632" stroke="var(--ink)" stroke-width="2"/>
+    <text x="61" y="59" text-anchor="end">250</text><text x="61" y="134" text-anchor="end">125</text>
+    <text x="61" y="209" text-anchor="end">0</text><text x="61" y="284" text-anchor="end">125</text><text x="61" y="359" text-anchor="end">250</text>
+    <text x="48" y="395" text-anchor="end">ms</text>
+  </g>
+  <g class="delta" style="--delay:0.00s"><title>Prompt 18 · 226.70 ms faster · changed tokens</title><rect x="71.0" y="65.98" width="13" height="136.02" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.09s"><title>Prompt 17 · 136.05 ms faster · changed tokens</title><rect x="88.6" y="120.37" width="13" height="81.63" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.18s"><title>Prompt 31 · 59.56 ms faster · changed tokens</title><rect x="106.2" y="166.26" width="13" height="35.74" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.27s"><title>Prompt 7 · 40.88 ms faster · same tokens</title><rect x="123.8" y="177.47" width="13" height="24.53" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.36s"><title>Prompt 20 · 39.68 ms faster · same tokens</title><rect x="141.4" y="178.19" width="13" height="23.81" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.45s"><title>Prompt 11 · 35.50 ms faster · same tokens</title><rect x="159.0" y="180.70" width="13" height="21.30" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.54s"><title>Prompt 32 · 31.78 ms faster · same tokens</title><rect x="176.6" y="182.93" width="13" height="19.07" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.63s"><title>Prompt 24 · 29.85 ms faster · same tokens</title><rect x="194.2" y="184.09" width="13" height="17.91" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.72s"><title>Prompt 26 · 28.82 ms faster · same tokens</title><rect x="211.8" y="184.71" width="13" height="17.29" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.81s"><title>Prompt 29 · 27.50 ms faster · same tokens</title><rect x="229.4" y="185.50" width="13" height="16.50" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.90s"><title>Prompt 6 · 23.23 ms faster · same tokens</title><rect x="247.0" y="188.06" width="13" height="13.94" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:0.99s"><title>Prompt 21 · 20.46 ms faster · same tokens</title><rect x="264.6" y="189.72" width="13" height="12.28" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.08s"><title>Prompt 14 · 19.46 ms faster · same tokens</title><rect x="282.2" y="190.33" width="13" height="11.67" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.17s"><title>Prompt 3 · 4.03 ms faster · same tokens</title><rect x="299.8" y="199.58" width="13" height="2.42" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.26s"><title>Prompt 30 · 3.56 ms faster · changed tokens</title><rect x="317.4" y="199.86" width="13" height="2.14" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.35s"><title>Prompt 2 · 1.79 ms faster · same tokens</title><rect x="335.0" y="200.93" width="13" height="1.07" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.44s"><title>Prompt 25 · 1.02 ms slower · changed tokens</title><rect x="352.6" y="202.00" width="13" height="0.61" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.53s"><title>Prompt 4 · 5.54 ms slower · same tokens</title><rect x="370.2" y="202.00" width="13" height="3.32" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.62s"><title>Prompt 27 · 6.02 ms slower · same tokens</title><rect x="387.8" y="202.00" width="13" height="3.61" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.71s"><title>Prompt 22 · 8.34 ms slower · same tokens</title><rect x="405.4" y="202.00" width="13" height="5.00" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.80s"><title>Prompt 23 · 9.80 ms slower · changed tokens</title><rect x="423.0" y="202.00" width="13" height="5.88" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.89s"><title>Prompt 12 · 10.03 ms slower · changed tokens</title><rect x="440.6" y="202.00" width="13" height="6.02" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:1.98s"><title>Prompt 8 · 10.16 ms slower · same tokens</title><rect x="458.2" y="202.00" width="13" height="6.10" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.07s"><title>Prompt 19 · 12.06 ms slower · same tokens</title><rect x="475.8" y="202.00" width="13" height="7.24" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.16s"><title>Prompt 1 · 13.92 ms slower · same tokens</title><rect x="493.4" y="202.00" width="13" height="8.35" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.25s"><title>Prompt 5 · 34.74 ms slower · same tokens</title><rect x="511.0" y="202.00" width="13" height="20.84" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.34s"><title>Prompt 10 · 52.07 ms slower · same tokens</title><rect x="528.6" y="202.00" width="13" height="31.24" fill="url(#hatch)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.43s"><title>Prompt 28 · 59.39 ms slower · changed tokens</title><rect x="546.2" y="202.00" width="13" height="35.64" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.52s"><title>Prompt 15 · 62.48 ms slower · changed tokens</title><rect x="563.8" y="202.00" width="13" height="37.49" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.61s"><title>Prompt 9 · 150.03 ms slower · changed tokens</title><rect x="581.4" y="202.00" width="13" height="90.02" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.70s"><title>Prompt 13 · 206.38 ms slower · changed tokens</title><rect x="599.0" y="202.00" width="13" height="123.83" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <g class="delta" style="--delay:2.79s"><title>Prompt 16 · 247.17 ms slower · changed tokens</title><rect x="616.6" y="202.00" width="13" height="148.30" fill="var(--ink)" stroke="var(--ink)"/></g>
+  <rect x="14" y="425" width="22" height="18" class="ink"/><text x="45" y="441" class="small">12 changed streams</text>
+  <rect x="325" y="425" width="22" height="18" fill="url(#hatch)" stroke="var(--ink)"/><text x="356" y="441" class="small">20 identical streams</text>
+</svg>

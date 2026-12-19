@@ -1,3 +1,4 @@
+import { boardMarkdown } from './falcon-board';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export const description = 'An independent AI research lab exploring automated discovery, continual learning, and the evolution of machine intelligence.';
@@ -33,7 +34,7 @@ export async function documents({ includeDrafts = false } = {}) {
       summary: data.summary,
       author: data.author,
       draft: data.draft,
-      body,
+      body: body?.replace('<FalconBoard />', boardMarkdown),
     };
   });
 }

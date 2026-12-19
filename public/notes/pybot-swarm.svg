@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="320" viewBox="0 0 640 320" role="img" aria-labelledby="title desc">
+  <title id="title">One thread drew 22.5% of the messages in the PyBot archive</title>
+  <desc id="desc">The archive contains 184,059 messages in 12 public channels. Of the 400 speech bubbles, 90 highlight the approximate share taken by 41,491 replies to one thread in the answers channel.</desc>
+  <style>
+    svg { --paper:#fff; --muted:#cdcdcd; --ink:#151515; color:var(--ink); fill:currentColor }
+    @media (prefers-color-scheme:dark) {
+      svg { --paper:#0f0f0f; --muted:#525252; --ink:#f5f5f5 }
+    }
+    text { font:25px ui-monospace, monospace }
+    .value { font-size:62px; font-weight:700; letter-spacing:-3px }
+    .muted { color:var(--muted) }
+    :root { --motion: none }
+    #play:target { --motion: initial }
+    @media (prefers-reduced-motion:no-preference) {
+      .incoming { animation:var(--motion,gather) 1.44s cubic-bezier(.25,.7,.2,1) var(--delay) backwards }
+      .value { animation:var(--motion,resolve) .65s ease-out 3.72s backwards }
+      @keyframes gather {
+        0% { transform:translate(var(--x),210px); opacity:0 }
+        24% { opacity:1 }
+        70% { transform:translate(0,-6px) }
+        100% { transform:translate(0,0) }
+      }
+      @keyframes resolve {
+        from { opacity:.3; transform:translateY(9px) }
+        to { opacity:1; transform:translateY(0) }
+      }
+    }
+  </style>
+  <defs>
+    <path id="bubble" d="M0 0h12v9H6l-4 4V9H0Z"/>
+    <g id="five">
+      <use href="#bubble"/>
+      <use href="#bubble" x="15"/>
+      <use href="#bubble" x="30"/>
+      <use href="#bubble" x="45"/>
+      <use href="#bubble" x="60"/>
+    </g>
+    <g id="row">
+      <use href="#five"/>
+      <use href="#five" x="75"/>
+      <use href="#five" x="150"/>
+      <use href="#five" x="225"/>
+    </g>
+    <g id="hundred">
+      <use href="#row"/>
+      <use href="#row" y="15"/>
+      <use href="#row" y="30"/>
+      <use href="#row" y="45"/>
+      <use href="#row" y="60"/>
+    </g>
+    <g id="pair">
+      <use href="#bubble"/>
+      <use href="#bubble" y="15"/>
+    </g>
+    <g id="swarm">
+      <use href="#pair" class="incoming" style="--delay:calc(var(--base) + .04s);--x:36px"/>
+      <use href="#pair" x="15" class="incoming" style="--delay:calc(var(--base) + .23s);--x:-24px"/>
+      <use href="#pair" x="30" class="incoming" style="--delay:calc(var(--base) + 0s);--x:12px"/>
+      <use href="#pair" x="45" class="incoming" style="--delay:calc(var(--base) + .32s);--x:-36px"/>
+      <use href="#pair" x="60" class="incoming" style="--delay:calc(var(--base) + .14s);--x:-18px"/>
+    </g>
+  </defs>
+  <rect width="640" height="320" fill="var(--paper)"/>
+  <g transform="translate(11 11)">
+    <g class="muted">
+      <use href="#hundred"/>
+      <use href="#hundred" y="75"/>
+      <use href="#hundred" y="150"/>
+      <use href="#hundred" y="225"/>
+    </g>
+    <use href="#swarm" style="--base:0s"/>
+    <use href="#swarm" x="75" style="--base:.29s"/>
+    <use href="#swarm" x="150" style="--base:.61s"/>
+    <use href="#swarm" x="225" style="--base:.90s"/>
+    <use href="#swarm" y="30" style="--base:1.23s"/>
+    <use href="#swarm" x="75" y="30" style="--base:1.49s"/>
+    <use href="#swarm" x="150" y="30" style="--base:1.74s"/>
+    <use href="#swarm" x="225" y="30" style="--base:2.06s"/>
+    <use href="#five" y="60" class="incoming" style="--delay:2.34s;--x:150px"/>
+    <use href="#five" y="60" x="75" class="incoming" style="--delay:2.56s;--x:65px"/>
+  </g>
+  <g transform="translate(350 0)">
+    <text class="value" y="78">22.5%</text>
+    <text y="125">41,491 replies<tspan x="0" dy="32">in one thread</tspan></text>
+    <path stroke="var(--muted)" stroke-width="2" d="M0 192H270"/>
+    <text y="241">184,059 messages<tspan x="0" dy="32">in 12 channels</tspan></text>
+  </g>
+</svg>

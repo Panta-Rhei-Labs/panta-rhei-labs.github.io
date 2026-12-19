@@ -1,4 +1,5 @@
 ---
+import FalconBoard from '../../components/FalconBoard.astro';
 import { render, type CollectionEntry } from 'astro:content';
 import { articles, displayDate } from '../../lib/catalog';
 import { sections } from '../../lib/pages';
@@ -25,7 +26,7 @@ const { Content } = await render(entry);
       {author && <span>{author}</span>}
       <span>{draft ? "Draft" : category}</span>
     </div>
-    <div class="prose"><Content /></div>
+    <div class="prose"><Content components={{ FalconBoard }} /></div>
   </article>
   <ArticleMotion />
 </Site>

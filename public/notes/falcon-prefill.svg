@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="398" viewBox="0 0 640 398" role="img" aria-labelledby="title desc">
+  <title id="title">Gemma prefill for a 512-token prompt</title>
+  <desc id="desc">Each square represents one position. The first 24 layers write keys and values in two chunks of 256 positions. Only the last hidden row continues through the 18 readers. It can attend to all 512 positions using the matching local or global cache.</desc>
+  <style>
+    :root { --paper: #fff; --ink: #151515; --muted: #606060; --line: #d4d4d4 }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #0f0f0f; --ink: #f5f5f5; --muted: #bcbcbc; --line: #434343 }
+    }
+    text { fill: var(--ink); font: 22px monospace; text-anchor: middle }
+    .heading { font-weight: bold; font-size: 24px }
+    .hint { fill: var(--muted); font-size: 20px }
+    .ink { fill: var(--ink) }
+    .paper { fill: var(--paper) }
+    .line { fill: none; stroke: var(--ink); stroke-width: 3 }
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .chunk { animation: fillRows .5s steps(8) var(--delay) backwards }
+      #play:target .cache { animation: fillCache .4s steps(16) var(--delay) backwards }
+      #play:target .flow { animation: send .5s linear var(--delay) backwards }
+      #play:target .last { animation: advance .75s steps(20) 2.2s backwards }
+      #play:target .read { animation: glow 1s 3s }
+      .chunk, .cache { clip-path: inset(0) fill-box }
+      @keyframes fillRows { from { clip-path: inset(0 0 100% 0) fill-box } }
+      @keyframes fillCache { from { clip-path: inset(0 100% 0 0) fill-box } }
+      @keyframes send { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+      @keyframes advance {
+        from { transform: translateX(-320px); opacity: 0 }
+        10% { transform: translateX(-320px); opacity: 1 }
+      }
+      @keyframes glow { 50% { transform: scale(1.6) } }
+    }
+  </style>
+  <defs>
+    <pattern id="rows" patternUnits="userSpaceOnUse" width="8" height="8">
+      <rect class="ink" x="1" y="1" width="6" height="6"/>
+    </pattern>
+    <pattern id="dots" patternUnits="userSpaceOnUse" width="8" height="8">
+      <rect x="3" y="3" width="2" height="2" fill="var(--line)"/>
+    </pattern>
+    <g id="positions" fill="url(#dots)">
+      <rect width="256" height="64"/>
+      <rect y="72" width="256" height="64"/>
+    </g>
+    <path id="arrow" class="ink" d="M-2 0h4v-3h3v-3h3v-3h3v-3h-9v-4h-4v4h-9v3h3v3h3v3h3Z"/>
+  </defs>
+  <rect class="paper" width="640" height="398"/>
+  <text class="heading" x="160" y="32">24 writer layers</text>
+  <text x="160" y="64">512 prompt rows</text>
+  <text class="heading" x="480" y="32">18 reader layers</text>
+  <text x="480" y="64">1 active row</text>
+
+  <!-- Two 32 by 8 grids represent the two prefill chunks. -->
+  <g transform="translate(32 88)">
+    <use href="#positions"/>
+    <rect class="chunk" style="--delay:.15s" width="256" height="64" fill="url(#rows)"/>
+    <g transform="translate(0 72)">
+      <rect class="chunk" style="--delay:1.1s" width="256" height="64" fill="url(#rows)"/>
+    </g>
+  </g>
+  <path class="line" d="M300 156H330"/>
+  <use href="#arrow" transform="translate(342 156) rotate(-90)"/>
+  <g transform="translate(352 88)">
+    <use href="#positions"/>
+    <rect class="paper" x="28" y="52" width="228" height="32"/>
+    <text x="118" y="75">Last row only</text>
+    <path class="line" d="M216 68H252V110"/>
+    <use href="#arrow" transform="translate(252 120)"/>
+  </g>
+  <g transform="translate(604 220)">
+    <g class="last">
+      <g class="read">
+        <rect class="paper" x="-9" y="-9" width="18" height="18"/>
+        <rect class="line" x="-7" y="-7" width="14" height="14" style="stroke-width:2"/>
+        <rect class="ink" x="-3" y="-3" width="6" height="6"/>
+      </g>
+    </g>
+  </g>
+
+  <g class="line" stroke-dasharray="1 1">
+    <path class="flow" style="--delay:.5s" pathLength="1" d="M80 238V276"/>
+    <path class="flow" style="--delay:2.9s" pathLength="1" d="M560 288V250"/>
+  </g>
+  <use href="#arrow" transform="translate(80 288)"/>
+  <use href="#arrow" transform="translate(560 238) rotate(180)"/>
+  <text class="hint" x="162" y="269">Write</text>
+  <text class="hint" x="478" y="269">Read</text>
+
+  <!-- The same positions are packed into two 32 by 8 cache blocks. -->
+  <g transform="translate(60 296)">
+    <rect fill="url(#dots)" width="256" height="64"/>
+    <rect fill="url(#dots)" x="264" width="256" height="64"/>
+    <rect class="cache" style="--delay:.85s" width="256" height="64" fill="url(#rows)"/>
+    <g transform="translate(264 0)">
+      <rect class="cache" style="--delay:1.8s" width="256" height="64" fill="url(#rows)"/>
+    </g>
+  </g>
+  <text x="320" y="389">Cached keys and values · 512 positions</text>
+</svg>

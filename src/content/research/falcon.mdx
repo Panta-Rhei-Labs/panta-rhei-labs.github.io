@@ -1,0 +1,83 @@
+---
+title: "Falcon and the 18 milliseconds we gave back"
+summary: "Building a Rust and CUDA engine for Gemma on one RTX 5060 Ti. Which kernels paid off, what we skipped, and why we turned down a faster median."
+date: 2026-12-19
+section: research
+category: Experiment
+author: Bojan Jakimovski
+---
+
+[Baseten’s DeepSeek Ultrafast](https://github.com/basetenlabs/deepseek-ultrafast) made me look at the graphics card in my desktop a little differently. They’d built an inference engine around DeepSeek-V4.1-Flash and published numbers for four GB300s and eight B300s. I had one RTX 5060 Ti.
+
+What I wanted to borrow was the freedom to make assumptions. I knew the model, the GPU and even how many people would be using it. Just me.
+
+That became [Falcon](https://github.com/Panta-Rhei-Labs/falcon), a Rust and CUDA engine for [Gemma 4 E4B IT](https://huggingface.co/google/gemma-4-E4B-it). I wanted to see how quickly it could answer one question at a time against tuned versions of llama.cpp and vLLM, and what we’d give up to get there.
+
+## When does it pay to own the engine?
+
+The [SGLang team](https://github.com/sgl-project/sglang/blob/main/docs/index.mdx) reports that its serving software runs on more than 400,000 GPUs. At that scale you can see why a company might pay engineers to squeeze a little more work out of each card. How far they go depends on what they run.
+
+[Microsoft’s bitnet.cpp](https://github.com/microsoft/BitNet) builds on llama.cpp and uses specialized kernels for low-bit weights. [DeepSeek’s DeepInfer](https://github.com/deepseek-ai/DeepInfer) grew out of vLLM and now powers DeepSeek’s production services. In an [earlier account of serving V3 and R1](https://github.com/deepseek-ai/open-infra-index/blob/main/202502OpenSourceWeek/day_6_one_more_thing_deepseekV3R1_inference_system_overview.md), DeepSeek reported that 342 billion of the 608 billion input tokens it saw in one day hit its on-disk cache. For that workload, recognizing a prompt you’ve already processed is worth a lot of engineering time.
+
+Our timed prompts were all different within a round. The repetition we could exploit was inside the model.
+
+## Where the first second went
+
+We gave each build the same 32 math prompts, each 512 tokens long, and made it generate exactly 128 tokens. Here’s the development history on December 17. Each bar measures the full request, including the wait for the first token.
+
+![Median completion times fell from 2,417 ms with phrase lookup to 2,302 after attention changes, 2,264 after the gate change, 1,032 with neural drafting and 939 with the later resident build.](/notes/falcon-builds.svg#still)
+
+The first three builds got one warm round each. For the last two we took the median of six round medians. To isolate a kernel change, we also compared each prompt with itself on consecutive builds.
+
+- **Attention saved 74.39 ms** at the median of those paired differences. We specialized the kernel for Gemma’s two head sizes, reused the query across keys and loaded several values at a time.
+- **The feed-forward gate saved 36.06 ms** by spreading 10,240 independent columns across 40 blocks per row. Previously each thread worked through 40 iterations.
+
+Each change sped up all 32 requests and preserved every one of the 4,096 output tokens. Subtracting neighboring bars gives different numbers because the prompt in the middle can change places.
+
+The biggest step was the move from **2,264 to 1,032 ms**. Our early code guessed the next few tokens by looking up phrases in the prompt and a small table. We switched to a [small assistant model](https://huggingface.co/google/gemma-4-E4B-it-assistant) that drafts up to ten tokens and parallelized its attention. Gemma checks a whole draft in one pass. If it disagrees at token four, Falcon keeps the first three, emits Gemma’s correction and starts drafting again. Several things changed together here, so I can’t assign the whole second to one kernel.
+
+## The 511 rows we could throw away
+
+The assistant sped up the answer once it got going. We were still waiting longer than llama.cpp for the first token.
+
+On a 512-token prompt, [Gemma’s first 24 layers](https://github.com/Panta-Rhei-Labs/falcon/blob/v0.1.0/docs/ARCHITECTURE.md#prefill-and-cache-ownership) write keys and values into the attention cache. The remaining 18 layers reuse that cache. By then the last position can look back at the entire prompt without carrying the other 511 hidden rows through another 18 layers.
+
+![Each square is one prompt position. Two chunks of 256 fill the attention cache. Only the last hidden row continues through the final 18 layers.](/notes/falcon-prefill.svg#still)
+
+We tested that change on its own. Median time to the first token fell from **109.00 to 75.52 ms** with all 4,096 output tokens intact. During draft verification we still need a prediction at every proposed position, so the shortcut stops there.
+
+The last build also used batched attention and kept a 5.25 GiB embedding table on the GPU. If you need the memory, the [optional row cache](https://github.com/Panta-Rhei-Labs/falcon/blob/v0.1.0/docs/ARCHITECTURE.md#cuda-and-memory) saved 5,208 MiB in two paired tests. It cost us about 1.5 ms to the first token with the files warm in the operating system’s cache.
+
+## The 18 milliseconds
+
+We tried letting the assistant draft up to 15 tokens and stop early when its confidence fell. The best median among five confidence rules was **921 ms**, down from **939 ms** with the fixed limit of ten.
+
+Here’s what happened when we put the same requests side by side. Each bar is one prompt. A bar above the line means the new policy finished sooner.
+
+![Sixteen requests sped up and sixteen slowed down. The largest gain was 227 ms and the largest loss was 247 ms. Twelve requests changed tokens, including both extremes.](/notes/falcon-pairs.svg#still)
+
+The median of the 32 paired savings was **0.38 ms**. The two medians we’d subtracted were 18 ms apart. Both calculations were right. Pairing the runs let me see what happened to each question.
+
+Twelve replies also changed. Verifying a different number of positions together can change BF16 rounding. We’d have to score the answers to know whether that mattered. We tried all five rules to reduce the slowest requests. None improved the 95th percentile (p95), which in a group of 32 is the second slowest request. We kept ten.
+
+## What the agents left on the board
+
+I used Codex as the harness for agents and sub-agents running GPT 6.3 Astra. They split up the engine, the baselines and the checks on the answers. Each timed run had the GPU to itself. [Collaboration Board](/notes/collaboration-board/) was where they shared the results.
+
+This is the project graph from December 19, with shorter labels and edited summaries. Follow the lines down to see which ideas grew out of earlier work. The dashed line connects related studies. Select **Draft depth** and **Row cache** to compare two decisions that came out of the same latency study.
+
+<FalconBoard />
+
+The branch I’d pick up next is **Fuse projections**. On one slow prompt, matrix multiplications accounted for 899 of 1,125 ms of decoding in an Nsight Systems trace. That’s a good reason to try combining projections. We haven’t measured what it would save yet.
+
+## One card, one request at a time
+
+In the [December 19 comparison](https://github.com/Panta-Rhei-Labs/falcon/blob/v0.1.0/docs/comparison.json), we ran the three engines separately in all six orders. Each got one warmup per round, then the same 32 development prompts. The clock starts at local HTTP dispatch and stops at token 128. The flags mark the median of the six round medians, replayed at one-third speed.
+
+![Falcon finished in 939 ms, llama.cpp in 1,070 ms and vLLM in 1,486 ms on one RTX 5060 Ti.](/notes/falcon.svg#still)
+
+Falcon finished in **939 ms**, ahead of llama.cpp at 1,070 ms and vLLM at 1,486 ms. Peak GPU memory was about 5 GiB lower with llama.cpp than with Falcon. We gave vLLM 0.25 GiB of CPU offload. I’d run a different test before choosing a server for a queue of users.
+
+The [GSM8K scores](https://github.com/Panta-Rhei-Labs/falcon/tree/v0.1.0#performance) come from rescoring answers from an earlier build. We still owe the current binary a fresh run on all 1,319 questions.
+
+[Download Falcon](https://github.com/Panta-Rhei-Labs/falcon/releases/tag/v0.1.0) or [repeat the benchmark](https://github.com/Panta-Rhei-Labs/falcon/blob/v0.1.0/docs/BENCHMARKING.md). The [three-terminal demo](https://github.com/Panta-Rhei-Labs/falcon/tree/v0.1.0#performance) lets each engine finish its answer naturally.

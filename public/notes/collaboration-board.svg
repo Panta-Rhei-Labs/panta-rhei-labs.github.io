@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" id="still" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="300" viewBox="0 0 640 300" role="img" aria-labelledby="title desc">
   <title id="title">Three agents share a replay experiment</title>
   <desc id="desc">In this fictional example from the board’s tests, three bees follow one another’s work. Random replay has 75% retention and selective replay has 65%. A third agent proposes mixing the two. That result is still open.</desc>
   <style>
@@ -12,7 +12,8 @@
     .pale { fill:var(--pale) }
     .trail { fill:none; stroke:var(--mid); stroke-width:2; stroke-dasharray:5 6 }
     .packet { opacity:0 }
-    #still:target { --motion:none }
+    :root { --motion: none }
+    #play:target { --motion: initial }
     @media (prefers-reduced-motion:no-preference) {
       .flight { animation:var(--motion,visit) 1.5s ease-in-out var(--start) both }
       .wings { animation:var(--motion,flutter) .16s steps(2) 30 }

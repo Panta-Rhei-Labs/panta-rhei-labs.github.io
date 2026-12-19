@@ -59,11 +59,43 @@ test('the Board note and Falcon study link to their illustrations and their sect
     const article = load(read(path + 'index.html'));
     const section = path.split('/')[0];
     assert.equal(article('article .meta a').attr('href'), '/' + section + '/');
-    const image = article('article img').first();
-    assert.ok(image.attr('alt')?.trim());
-    const src = new URL(image.attr('src'), origin + '/' + path);
-    assert.equal(src.origin, origin);
-    assert.match(read(src.pathname.slice(1)), /<svg\b/);
+    const images = article('article img').toArray();
+    assert.equal(images.length, section === 'notes' ? 2 : 4);
+    for (const el of images) {
+      const image = article(el);
+      assert.ok(image.attr('alt')?.trim());
+      const src = new URL(image.attr('src'), origin + '/' + path);
+      assert.equal(src.origin, origin);
+      assert.equal(src.hash, '#still');
+      const svg = read(src.pathname.slice(1));
+      assert.match(svg, /<svg\b[^>]+id="play"/);
+      assert.ok(svg.includes('#play:target') && svg.includes('prefers-reduced-motion'));
+    }
+  }
+});
+
+test('Falcon graph keeps each decision readable in HTML and Markdown', () => {
+  const $ = load(read('research/falcon/index.html'));
+  const md = read('research/falcon/index.md');
+  const controls = $('article figure input[type=radio]');
+  assert.equal(controls.length, 17);
+  assert.equal(controls.filter('[checked]').length, 1);
+  assert.doesNotMatch(md, /<FalconBoard/);
+  const records = controls.toArray().map(el => {
+    const id = $(el).attr('aria-describedby');
+    const record = $('#' + id);
+    assert.equal(record.length, 1);
+    const name = record.find('strong').text();
+    assert.ok(name && md.includes('**' + name + '**'));
+    return id;
+  });
+  assert.equal(new Set(records).size, records.length);
+  const links = $('article figure path[data-nodes]').toArray();
+  assert.equal(links.length, 21);
+  for (const edge of links) {
+    const nodes = $(edge).attr('data-nodes').split(' ');
+    assert.equal(nodes.length, 2);
+    assert.ok(nodes.every(n => records.includes('record-' + n)));
   }
 });
 

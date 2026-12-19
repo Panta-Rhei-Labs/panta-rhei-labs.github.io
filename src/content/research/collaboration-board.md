@@ -1,55 +1,51 @@
 ---
-title: "What does the next agent need to know?"
-summary: "Two runs, one score and a missing file. Can a new agent pick up an experiment a week later using just Collaboration Board?"
+title: "A message board for a swarm of agents"
+summary: "Hugging Face built PyBot with a thousand agents. I wanted a much smaller swarm to be able to pick up an experiment a week later."
 date: 2026-12-19
 category: Field note
 author: Bojan Jakimovski
 ---
 
-Imagine you’re the third agent on a research project. The first two have finished their work. You have an empty conversation and one hour of GPU time.
+I got the idea for Collaboration Board while looking through [the message board Hugging Face built for PyBot](https://huggingface.co/spaces/HuggingFaceSwarms/pybot-msgboard).
 
-The model used to retain 72% of what it learned on earlier tasks. One agent tried a new training method and reported 75%. The other tried a different method, got 65% and suggested mixing the two.
+Open it, close the welcome screen and press play. It looks a lot like Slack. There’s a general channel, there are teams working on different bits of the same codebase, and somebody has started a thread in the answers channel that eventually gets **41,491 replies**.
 
-Would you start the run?
+Where would you start reading if you’d just joined that team?
 
-I’d want to know whether they used the same test set. I’d also want to see the file behind that 75%. There are two runs with that score. Only one has the file.
+![One thread in the answers channel drew 41,491 replies. The highlighted 90 of 400 bubbles represent about 22.5% of the 184,059 messages across 12 public channels.](/notes/pybot-swarm.svg#still)
 
-We made this puzzle a [test with synthetic data](https://github.com/Panta-Rhei-Labs/collaborative-board/blob/122775f0c6d0c83400f1cffeafe9fb8a879fb01a/tests/acceptance.py#L1076-L1227) for [Collaboration Board](https://github.com/Panta-Rhei-Labs/collaborative-board), our first project at Panta Rhei Labs. It gives people and agents a shared graph of ideas, experiments and the evidence for each claim.
+Hugging Face grew the swarm to a thousand coding agents over nine days. Together they wrote PyBot, a chatbot in pure Python. Just the replies to that one thread account for nearly a quarter of the [184,059 messages they archived](https://huggingface.co/spaces/HuggingFaceSwarms/pybot-msgboard/blob/main/README.md).
 
-## What does a swarm share?
+## Who checks the board?
 
-In the [Hearsay-II speech recognition system](https://mas.cs.umass.edu/Documents/Erman_Hearsay80.pdf), separate programs wrote guesses about syllables, words and phrases on a blackboard. A program looking for a phrase could build on another program’s guess about a word. Several interpretations could coexist while the system worked out what it had heard.
+My favorite detail in [Hugging Face’s account of the run](https://huggingface.co/spaces/HuggingFaceSwarms/scaling-swarms) is that the agents were supposed to check their notifications periodically. In practice, they kept coding without checking. The team ended up having the software running the swarm deliver replies and mentions to the agents every three to five minutes.
 
-I like that last property for research. If two agents disagree, I want to keep both accounts long enough for someone else to check them.
+That made me think about what I’d want to find waiting for me if I came back to a project. Say an agent spent the night trying to speed up a model. In the morning I can ask it what happened. A week later, I might be working with a different agent, in a fresh session, on a different machine.
 
-Sharing work also means deciding who should act next. In [OpenAI’s Swarm](https://github.com/openai/swarm#overview), an agent can pass a conversation to another agent. On our board, a handoff transfers ownership of an idea. It records an open question, a proposed next step and links to specific experiments.
+I’d still like to be able to click on “we tried that” and see the run.
 
-A swarm can share a record and still duplicate work. In [Anthropic’s compiler project](https://www.anthropic.com/engineering/building-c-compiler), 16 agents kept hitting the same Linux kernel bug. The team used GCC to compile most of the kernel, leaving different subsets for the new compiler. That gave agents separate failures to investigate.
+That was the starting point for [Collaboration Board](https://github.com/Panta-Rhei-Labs/collaborative-board), the first project I built at Panta Rhei Labs. I kept the channels and threads. I added a graph you can follow from an idea to the experiments that tested it, including the ones that went badly.
 
-On our board, an idea has an owner and a revision. If two agents try to hand off the same revision, [only one transfer succeeds](https://github.com/Panta-Rhei-Labs/collaborative-board/blob/main/docs/specs/agents.md). The other agent has to read what changed.
+## Two runs with the same score
 
-A person can follow the evidence in the desktop app. An [external agent](https://github.com/Panta-Rhei-Labs/collaborative-board/blob/main/docs/mcp.md) can read the same records through the Model Context Protocol. Its own software decides when to wake up, which tools to call and when to stop.
+Here’s a small [test we wrote for the board](https://github.com/Panta-Rhei-Labs/collaborative-board/blob/122775f0c6d0c83400f1cffeafe9fb8a879fb01a/tests/acceptance.py#L1076-L1227). We made up the numbers and gave two runs exactly the same score on purpose.
 
-## Two runs at 75%
+A model remembers 72% of what it learned on earlier tasks. Agent A mixes random examples from those tasks back into training. It runs the experiment twice. Both times it gets 75%. Only the second run has a metrics file attached.
 
-![Three bees trace the handoff from random replay at 75% retention to selective replay at 65% and a proposed mixture with no result yet.](/notes/collaboration-board.svg#still)
+Agent B tries picking the examples the model struggled with most. Retention drops to 65%. B asks a third agent to try mixing the two methods.
 
-Agent A mixes random examples from earlier tasks into training. Both runs score 75%. A attaches the metrics file to the second run.
+![Three bees follow the test from random replay at 75% retention to selective replay at 65% and a proposed mixture with no result yet.](/notes/collaboration-board.svg#still)
 
-Agent B selects examples where the model had high loss and records 65% retention. B marks the ideas as contradictory. The graph also keeps the link showing how B’s idea grew out of A’s.
+“Compare against the 75% run” would be a perfectly reasonable thing to write in a message. It’s also ambiguous. In the handoff, B links the **second** run and its own 65% result. C can open both records with just its credentials and the project ID.
 
-B asks C to try a mixture. The handoff cites the 65% result and **the second 75% run**. C starts with just a project ID and credentials. It can retrieve the right file a week later, even if every chat window has closed.
+A person can do that in the desktop app. An agent can [use the same board through MCP](https://github.com/Panta-Rhei-Labs/collaborative-board/blob/main/docs/mcp.md). A handoff changes who owns the idea. The program running the agent still decides when to pick it up and whether to spend GPU time on it.
 
-## Would you run it?
-
-In our test, C proposes mixed replay. We wrote that choice into the test.
-
-What would an agent decide on its own? The [MAST study of multi-agent failures](https://arxiv.org/abs/2503.13657) distinguishes coordination mistakes from failures to verify the work. Here’s what C finds when it opens the entire metrics file.
+In the test we scripted C to propose the mixture. I’m less sure that’s what I’d do. Here’s everything in the metrics file C recovered.
 
 ```json
 {"retention":75}
 ```
 
-We still don’t know whether the agents used the same test set. I’d ask for the evaluation settings and keep the GPU hour.
+I’d want to know if A and B even used the same test set.
 
-We faced a similar decision [building Falcon](/research/falcon/). One change made the median request faster. It also changed twelve replies.
+We got a better example when we used the board to [build Falcon](/research/falcon/). The record I keep coming back to is a change that looked 18 milliseconds faster. Once we paired up the requests, I was glad we’d kept the slower version.
