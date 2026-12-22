@@ -1,0 +1,37 @@
+<script>
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  for (const [index, image] of document.querySelectorAll<HTMLImageElement>('.prose img[src$=".svg#still"]').entries()) {
+    const still = image.src;
+    const animation = still.split('#')[0];
+    if (!('IntersectionObserver' in window)) continue;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'replay';
+    button.textContent = 'Replay animation';
+    button.setAttribute('aria-label', 'Replay animation for figure ' + (index + 1));
+    image.after(button);
+
+    // Each playback needs a fresh SVG animation timeline.
+    let playCount = 0;
+    const play = () => {
+      observer.disconnect();
+      image.src = animation + '?play=' + ++playCount + '#play';
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio < 0.6 || reduced.matches) return;
+      play();
+    }, { threshold: 0.6 });
+    function updateMotion() {
+      button.hidden = reduced.matches;
+      if (reduced.matches) {
+        observer.disconnect();
+        image.src = still;
+      } else {
+        observer.observe(image);
+      }
+    }
+    button.addEventListener('click', play);
+    reduced.addEventListener('change', updateMotion);
+    updateMotion();
+  }
+</script>

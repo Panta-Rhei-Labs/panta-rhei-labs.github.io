@@ -35,7 +35,7 @@ test('every static page has a single canonical URL and discoverable HTML', () =>
 
 test('the guide, catalog and RSS contain only published posts', () => {
   const entries = readdirSync(new URL('../dist/', import.meta.url), { recursive: true })
-    .filter(name => /^notes\/.+\/index\.html$/.test(name));
+    .filter(name => /^(notes|research)\/.+\/index\.html$/.test(name));
   assert.equal(catalog.length, entries.length);
   assert.equal((feed.match(/<item>/g) ?? []).length, entries.length);
   assert.equal(new Set(catalog.map(item => item.url)).size, entries.length);
@@ -48,8 +48,66 @@ test('the guide, catalog and RSS contain only published posts', () => {
     assert.ok(markdown.startsWith('# ' + item.title + '\n'));
     assert.ok(markdown.includes('Source: ' + item.url));
     assert.equal(item.draft, false);
-    assert.equal(item.kind, 'note');
+    assert.equal(item.kind, item.section === 'notes' ? 'note' : 'research');
+    assert.ok(path.startsWith(item.section + '/'));
     assert.ok(feed.includes(item.url));
+  }
+});
+
+test('the Board note and Falcon study link to their illustrations and their section', () => {
+  for (const path of ['notes/collaboration-board/', 'research/falcon/']) {
+    const article = load(read(path + 'index.html'));
+    assert.equal(article('.byline span').first().text(), 'Bojan Jakimovski');
+    assert.match(read(path + 'index.md'), /^Bojan Jakimovski · /m);
+    const section = path.split('/')[0];
+    assert.equal(article('article .meta a').attr('href'), '/' + section + '/');
+    const images = article('article img').toArray();
+    assert.equal(images.length, section === 'notes' ? 2 : 4);
+    for (const el of images) {
+      const image = article(el);
+      assert.ok(image.attr('alt')?.trim());
+      const src = new URL(image.attr('src'), origin + '/' + path);
+      assert.equal(src.origin, origin);
+      assert.equal(src.hash, '#still');
+      const svg = read(src.pathname.slice(1));
+      assert.match(svg, /<svg\b[^>]+id="play"/);
+      assert.ok(svg.includes('#play:target') && svg.includes('prefers-reduced-motion'));
+    }
+  }
+});
+
+test('the Falcon handoff stays in the research article in both formats', () => {
+  const board = load(read('notes/collaboration-board/index.html'));
+  const falcon = load(read('research/falcon/index.html'));
+  assert.doesNotMatch(board('article').html(), /falcon/i);
+  assert.doesNotMatch(read('notes/collaboration-board/index.md'), /falcon/i);
+  const handoff = 'docs/specs/agents.md#context-and-handoff';
+  assert.equal(falcon('article a[href$="' + handoff + '"]').length, 1);
+  assert.ok(read('research/falcon/index.md').includes(handoff));
+});
+
+test('Falcon graph keeps each decision readable in HTML and Markdown', () => {
+  const $ = load(read('research/falcon/index.html'));
+  const md = read('research/falcon/index.md');
+  const controls = $('article figure input[type=radio]');
+  assert.equal(controls.length, 17);
+  assert.equal(controls.filter('[checked]').length, 1);
+  assert.doesNotMatch(md, /<FalconBoard/);
+  const records = controls.toArray().map(el => {
+    const id = $(el).attr('aria-describedby');
+    const record = $('#' + id);
+    assert.equal(record.length, 1);
+    const name = record.find('strong').text();
+    assert.ok(name && md.includes('**' + name + '**'));
+    return id;
+  });
+  assert.equal(new Set(records).size, records.length);
+  const links = $('article figure path[data-nodes]').toArray();
+  assert.equal(links.length, 21);
+  for (const edge of links) {
+    const nodes = $(edge).attr('data-nodes').split(' ');
+    assert.equal(nodes.length, 2);
+    assert.ok(nodes.every(n => records.includes('record-' + n)));
   }
 });
 
@@ -61,7 +119,14 @@ test('home and section pages agree about available work', () => {
   assert.match(home, /href="\/research\/">Research</);
   assert.match(notes, /<h1>Notes from the Frontier<\/h1>/);
   assert.match(research, /<h1>Research<\/h1>/);
-  assert.equal(notes.includes('Coming soon'), catalog.length === 0);
+  for (const section of ['notes', 'research']) {
+    const expected = catalog.filter(item => item.section === section).map(item => new URL(item.url).pathname);
+    const listing = load(read(section + '/index.html'));
+    assert.equal(listing('main p').length, expected.length || 1);
+    assert.doesNotMatch(read(section + '/index.md'), /^## /m);
+    assert.equal(listing('.section-head span').length, Number(!expected.length));
+    assert.deepEqual(listing('.entry').toArray().map(el => listing(el).attr('href')), expected);
+  }
   assert.equal((home.match(/Coming soon/g) ?? []).length,
     Number(notes.includes('Coming soon')) + Number(research.includes('Coming soon')));
   for (const page of ['index', 'notes/index', 'research/index']) {
@@ -74,6 +139,15 @@ test('home and section pages agree about available work', () => {
   }
   assert.match(notes, /href="\/rss.xml"/);
   assert.match(research, /href="https:\/\/github.com\/Panta-Rhei-Labs"/);
+});
+
+test('About explains the lab name and links to both sections in both formats', () => {
+  const about = load(read('about/index.html'));
+  assert.match(about('main').text(), /everything flows/i);
+  for (const section of ['notes', 'research']) {
+    assert.equal(about(`main a[href="/${section}/"]`).length, 1);
+    assert.ok(read('about/index.md').includes(`](/${section}/)`));
+  }
 });
 
 test('the homepage ends with Notes and Research in both formats', () => {
@@ -92,7 +166,7 @@ test('all main pages have useful text and sequential headings without scripts', 
     $('script, style, svg, [hidden], template, noscript').remove();
     const main = $('main');
     const text = main.find('p').text().replace(/\s+/g, ' ').trim();
-    if (path) assert.ok(text.length >= 500, path + ' has ' + text.length + ' characters');
+    if (main.find('.prose').length) assert.ok(text.length >= 500, path + ' has ' + text.length + ' characters');
     const levels = main.find('h1,h2,h3,h4,h5,h6').toArray().map(el => Number(el.name[1]));
     assert.equal(levels[0], 1);
     assert.ok(levels.slice(1).every((level, i) => level > 1 && level <= levels[i] + 1));
@@ -144,7 +218,7 @@ test('discovery files are parseable, give retrieval instructions and point to bu
   assert.equal(parser.parse(feed).rss.channel.link, origin + '/');
   assert.equal(read('robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: ' + origin + '/sitemap.xml\n');
   assert.match(guide, /^# Panta Rhei Labs\n\n> .+\n\n## When to use this\n/);
-  assert.match(guide, /research\/index\.md.*continual learning/i);
+  assert.match(guide, /research\/index\.md.*experiments and results/i);
   assert.match(guide, /catalog\.json.*GET.*empty array.*markdown.*cite.*url/i);
   for (const section of guide.split('\n## ').slice(1)) {
     assert.match(section, /^[^\n]+\n\n(- \[.+?\]\(https:\/\/.+?\).*\n)+$/m);

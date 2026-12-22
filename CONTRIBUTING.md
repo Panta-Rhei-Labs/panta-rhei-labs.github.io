@@ -21,9 +21,9 @@ Follow the [local preview instructions](README.md#local-preview). For a backgrou
 
 - Edit [page copy](src/copy/) once for HTML and Markdown. [Page metadata](src/lib/pages.ts) supplies titles and summaries.
 - Add essays and field notes to [the notes collection](src/content/research/). The collection name is historical. A file named `example.md` appears at `/notes/example/`, with Markdown at `/notes/example/index.md`.
-- Reserve [Research](src/pages/research/index.astro) for experiments and findings. Link to the relevant code, models or datasets when publishing results.
+- Set `section: research` in the same collection for experiments and findings. This moves both formats to `/research/example/` and lists the article under [Research](src/pages/research/index.astro). Link to the relevant code, models or datasets when publishing results.
 
-### Writing a note
+### Writing an article
 
 Use Markdown or MDX with a title, summary, ISO date and category in the frontmatter. An author is optional. See the [collection schema](src/content.config.ts) for the accepted fields.
 

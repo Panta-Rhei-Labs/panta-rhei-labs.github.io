@@ -1,0 +1,78 @@
+---
+import { ideas, parents } from '../lib/falcon-board';
+
+const centers = [300, 95, 300, 505, 95, 300, 505, 197, 505, 197, 505, 95, 300, 505, 95, 300, 505];
+const rows = [0, 1, 1, 1, 2, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6];
+const symbols = { Validated: '●', Proposed: '○', Rejected: '×', 'In progress': '◐' };
+function edge(from: number, to: number) {
+  const x = centers[from], y = 33 + rows[from] * 66;
+  const endX = centers[to], endY = 33 + rows[to] * 66;
+  // Bypass the intervening cards on the long branches.
+  if (from === 3 && to > 6) return `M${x} ${y} H598 V${endY} H${endX}`;
+  if (to >= 14) {
+    const rail = [2, 197, 403][to - 14];
+    return `M${x} ${y} V${y + 31} H${rail} V${endY} H${endX}`;
+  }
+  if (from === 1 && to === 5 || from === 2 && to === 4)
+    return `M${x} ${y} V${y+21} L${endX} ${endY-21} V${endY}`;
+  return `M${x} ${y} V${y+33} H${endX} V${endY}`;
+}
+---
+<figure aria-label="Falcon project on Collaboration Board">
+  <figcaption><b>Falcon</b><span>17 ideas · 21 links</span></figcaption>
+  <div class="legend">
+    {Object.entries(symbols).map(([status, mark]) => <span>{mark} {status}</span>)}
+  </div>
+  <fieldset>
+    <legend>Choose an idea to read its record</legend>
+    <div class="network">
+      {ideas.map(([name, status], i) => (
+        <label style={`left:${centers[i]/6}%;top:${rows[i]*66+12}px`}>
+          <input type="radio" name="falcon-idea" checked={i===9} aria-label={name + ', ' + status} aria-describedby={`record-${i}`} />
+          <span><b aria-hidden="true">{symbols[status]}</b>{name}</span>
+        </label>
+      ))}
+      <svg viewBox="0 0 600 462" preserveAspectRatio="none" aria-hidden="true">
+        {parents.map((links, to) => links.map(from =>
+          <path d={edge(from, to)} data-nodes={from+' '+to}/>
+        ))}
+        <path d="M197 297H505" stroke-dasharray="5 5" data-nodes="9 10"/>
+      </svg>
+    </div>
+    <div class="records" aria-live="polite">
+      {ideas.map(([name, status, detail], i) => (
+        <div id={`record-${i}`}>
+          <strong>{name}</strong> · {status}<br/>{detail}
+        </div>
+      ))}
+    </div>
+  </fieldset>
+</figure>
+<style>
+  figure { margin: 24px 0; border-block: 2px solid; font: 14px/1.45 Inter, sans-serif; }
+  figcaption,.legend { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 10px; padding: 10px 0; }
+  figcaption { border-bottom: 1px solid var(--line); font: 14px var(--mono); }
+  figcaption b { font: 750 20px Inter,sans-serif; }
+  .legend,legend { font-size: clamp(11px, 2.9vw, 13px); color: var(--sub); }
+  fieldset,legend { padding: 0; border: 0; margin: 0; min-width: 0; }
+  .network { position: relative; height: 462px; }
+  svg { width: 100%; height: 100%; fill: none; stroke: var(--muted); }
+  path { vector-effect: non-scaling-stroke; }
+  label { position: absolute; width: 29%; transform: translateX(-50%); }
+  input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  label span { height: 42px; display: flex; align-items: center; justify-content: center; gap: .35em; background: var(--paper); border: 1px solid; text-align: center; font-size: clamp(11px, 2.9vw, 14px); font-weight: 600; line-height: 1.1; padding: 4px; }
+  label b { font: bold 15px var(--mono); }
+  input:focus-visible + span { outline: 2px dashed; outline-offset: 3px; }
+  label:hover span { box-shadow: 2px 2px var(--muted); }
+  input:checked + span { background: var(--ink); color: var(--paper); }
+  .records { border-top: 1px solid var(--line); padding: 14px 0; font: 17px/1.4 var(--serif); min-height: 124px; }
+  .records > div { display: none; }
+  @media (prefers-reduced-motion:no-preference) {
+    .records > div { animation: appear .2s ease-out; }
+    @keyframes appear { from { opacity: .3; transform: translateY(3px); } }
+  }
+</style>
+<style is:inline set:html={ideas.map((_, i) => `
+  fieldset:has(input[name="falcon-idea"]:checked[aria-describedby="record-${i}"]) #record-${i} { display:block }
+  .network:has(label:nth-child(${i+1}) input:checked) path[data-nodes~="${i}"] { stroke:var(--ink);stroke-width:2.5 }
+`).join('')} />

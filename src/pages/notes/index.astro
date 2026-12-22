@@ -1,8 +1,9 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Listing from '../../components/Listing.astro';
+import { sections } from '../../lib/pages';
 ---
-<Site title="Notes from the Frontier" summary="Essays on automated research, continual learning, and the future of AI at Panta Rhei Labs.">
+<Site {...sections.notes}>
   <div class="page">
     <Listing section="notes" />
   </div>

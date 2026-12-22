@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="380" viewBox="0 0 640 380" role="img" aria-labelledby="title description">
+  <title id="title">Time to generate 128 tokens across five Falcon builds</title>
+  <desc id="description">Bars start at zero and share a 2.5 second scale. The first three show single-block medians. The last two use the median of six block medians.</desc>
+  <style>
+    :root { --paper:#fff; --ink:#151515; --muted:#606060; --line:#d4d4d4 }
+    @media (prefers-color-scheme:dark) {
+      :root { --paper:#0f0f0f; --ink:#f5f5f5; --muted:#bcbcbc; --line:#434343 }
+    }
+    text { fill:var(--ink); font:22px monospace }
+    .small { fill:var(--muted); font-size:20px }
+    .value { text-anchor:end; font-weight:bold }
+    .ink { fill:var(--ink) }
+    .rail { stroke:var(--line); stroke-width:2 }
+    @media (prefers-reduced-motion:no-preference) {
+      #play:target .bar { transform-box:fill-box; animation:grow 1s steps(36) var(--delay) backwards }
+      #play:target .delta { transform-origin:0 202px; animation:reveal .65s ease-out var(--delay) backwards }
+      @keyframes grow { from { transform: scaleX(0) } }
+    }
+  </style>
+  <defs>
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+      <path d="M-1 5L5 -1M0 10L10 0" stroke="var(--ink)" stroke-width="2"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="380" fill="var(--paper)"/>
+  <g transform="translate(8 30)">
+    <text>Phrase lookup</text><text x="622" class="value">2,417 ms</text>
+    <path d="M0 18H622" class="rail"/>
+    <rect class="bar" width="601.43" height="16" y="10" fill="var(--ink)" style="--delay:0.0s"/>
+  </g>
+  <g transform="translate(8 95)">
+    <text>Specialized attention</text><text x="622" class="value">2,302 ms</text>
+    <path d="M0 18H622" class="rail"/>
+    <rect class="bar" width="572.65" height="16" y="10" fill="var(--ink)" style="--delay:0.55s"/>
+  </g>
+  <g transform="translate(8 160)">
+    <text>Parallel gate</text><text x="622" class="value">2,264 ms</text>
+    <path d="M0 18H622" class="rail"/>
+    <rect class="bar" width="563.17" height="16" y="10" fill="var(--ink)" style="--delay:1.1s"/>
+  </g>
+  <g transform="translate(8 225)">
+    <text>Neural drafts</text><text x="622" class="value">1,032 ms</text>
+    <path d="M0 18H622" class="rail"/>
+    <rect class="bar" width="256.71" height="16" y="10" fill="url(#hatch)" style="--delay:1.6500000000000001s"/>
+  </g>
+  <g transform="translate(8 290)">
+    <text>Resident + prefill changes</text><text x="622" class="value">939 ms</text>
+    <path d="M0 18H622" class="rail"/>
+    <rect class="bar" width="233.64" height="16" y="10" fill="url(#hatch)" style="--delay:2.2s"/>
+  </g>
+  <rect x="8" y="349" width="26" height="16" class="ink"/><text x="46" y="364" class="small">1 round</text>
+  <rect x="246" y="349" width="26" height="16" fill="url(#hatch)"/><text x="284" y="364" class="small">6 rounds per build</text>
+</svg>

@@ -1,0 +1,81 @@
+<svg id="play" xmlns="http://www.w3.org/2000/svg" width="640" height="336" viewBox="0 0 640 336" role="img" aria-labelledby="title desc">
+  <title id="title">Time to complete 128 tokens on one RTX 5060 Ti</title>
+  <desc id="desc">Median of six round medians from dispatch to the last token. Falcon took 939 milliseconds, llama.cpp 1,070 and vLLM 1,486. Birds mark elapsed time at one-third speed for three separate runs.</desc>
+  <style>
+    :root { --paper: #fff; --ink: #151515; --muted: #606060; --line: #d4d4d4 }
+    @media (prefers-color-scheme: dark) {
+      :root { --paper: #0f0f0f; --ink: #f5f5f5; --muted: #bcbcbc; --line: #434343 }
+    }
+    text { fill: var(--ink); font: 22px monospace }
+    .name { font-weight: bold }
+    .time { text-anchor: middle }
+    .axis text { fill: var(--muted); font-size: 20px; text-anchor: middle }
+    .race { fill: var(--ink) }
+    .paper { fill: var(--paper) }
+    /* 350 units per second of wall time. Each group has its origin at the finish. */
+    @media (prefers-reduced-motion: no-preference) {
+      #play:target .runner { animation: fly var(--duration) linear .25s backwards }
+      @keyframes fly {
+        from { transform: translateX(var(--offset)) }
+        to { transform: translateX(0) }
+      }
+    }
+  </style>
+  <defs>
+    <g id="bird" shape-rendering="crispEdges" transform="scale(2)">
+      <!-- The tip of the beak is the clock hand. -->
+      <path d="M0 0h-1v-2h-2v-1h-4v1h-2v-2h-2v-2h-2v-1h-3v-1h-3v-1h-4v-1h-4v1h1v1h2v1h-1v1h2v1h-1v1h2v1h2v1h-2v-1h-4v-1h-5v1h2v1h-1v1h2v1h3v1h4v1h4v1h4v1h7v-1h2v-1h2V1h1v1h1Z"/>
+      <path class="paper" d="M-23-8h4v1h3v1h2v1h2v2h-2v-1h-2v-1h-2v-1h-3v-1h-2ZM-6-1h2v1h-2ZM-11 0h2v1h2v2h-5V2h-4V1h5Z"/>
+      <path fill="var(--muted)" d="M-22-5h3v1h2v1h2v1h-4v-1h-2v-1h-1ZM-9 3h2v1h-1v1h-2v1h-3v1h-5V6h2V5h3V4h4Z"/>
+      <path d="M-34-7h6v1h-6ZM-29 2h5v1h-5ZM-33 4h2v1h-2Z"/>
+    </g>
+    <pattern id="checks" width="12" height="12" patternUnits="userSpaceOnUse">
+      <path fill="var(--ink)" d="M0 0h6v6H0ZM6 6h6v6H6Z"/>
+    </pattern>
+    <g id="finish">
+      <path stroke="var(--ink)" stroke-width="2" d="M0-25V17"/>
+      <path fill="url(#checks)" d="M0-24h24v18H0Z"/>
+      <path fill="var(--ink)" d="M-4 13h8v8h-8Z"/>
+    </g>
+  </defs>
+
+  <rect class="paper" width="640" height="336"/>
+  <g class="axis" fill="none">
+    <path stroke="var(--line)" stroke-dasharray="3 5" d="M78 47V98M78 137V188M78 227V290M253 47V290M428 47V98M428 137V290M603 47V188M603 227V290"/>
+    <path stroke="var(--line)" d="M78 97H603M78 187H603M78 277H603"/>
+    <path stroke="var(--muted)" d="M78 297v-8h525v8M253 289v8M428 289v8"/>
+    <text x="78" y="322">0 ms</text>
+    <text x="253" y="322">500</text>
+    <text x="428" y="322">1,000</text>
+    <text x="603" y="322">1,500</text>
+  </g>
+
+  <!-- Distances and animation durations use the unrounded round-median aggregates in docs/comparison.json. -->
+  <g class="race" transform="translate(78 80)">
+    <text class="name" y="-44">Falcon</text>
+    <path stroke="var(--ink)" stroke-width="4" d="M0 17H328.517"/>
+    <g transform="translate(328.517 0)">
+      <text class="time" y="-44">939 ms</text>
+      <use href="#finish"/>
+      <g class="runner" style="--offset:-328.517px; --duration:2815.858ms"><use href="#bird"/></g>
+    </g>
+  </g>
+  <g class="race" transform="translate(78 170)">
+    <text class="name" y="-44">llama.cpp</text>
+    <path stroke="var(--ink)" stroke-width="4" d="M0 17H374.477"/>
+    <g transform="translate(374.477 0)">
+      <text class="time" y="-44">1,070 ms</text>
+      <use href="#finish"/>
+      <g class="runner" style="--offset:-374.477px; --duration:3209.804ms"><use href="#bird"/></g>
+    </g>
+  </g>
+  <g class="race" transform="translate(78 260)">
+    <text class="name" y="-44">vLLM</text>
+    <path stroke="var(--ink)" stroke-width="4" d="M0 17H520.129"/>
+    <g transform="translate(520.129 0)">
+      <text class="time" x="-24" y="-44">1,486 ms</text>
+      <use href="#finish"/>
+      <g class="runner" style="--offset:-520.129px; --duration:4458.248ms"><use href="#bird"/></g>
+    </g>
+  </g>
+</svg>

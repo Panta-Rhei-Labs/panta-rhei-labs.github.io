@@ -1,8 +1,9 @@
 ---
 import Site from '../../layouts/Site.astro';
 import Listing from '../../components/Listing.astro';
+import { sections } from '../../lib/pages';
 ---
-<Site title="Research" summary="Experiments, results, code, models, and datasets from Panta Rhei Labs.">
+<Site {...sections.research}>
   <div class="page">
     <Listing section="research" />
   </div>

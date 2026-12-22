@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="play" width="640" height="360" viewBox="0 0 640 360" role="img" aria-labelledby="title desc">
+  <title id="title">One local board for a researcher and a swarm</title>
+  <desc id="desc">An agent posts a result over MCP to the Rust server. The server saves it locally and the desktop retrieves the update over HTTP. Other agents can read the same record.</desc>
+  <style>
+    svg { --ink:#151515; --paper:#fff; --mid:#747474; --pale:#d1d1d1; color:var(--ink); fill:currentColor }
+    @media (prefers-color-scheme:dark) {
+      svg { --ink:#f5f5f5; --paper:#0f0f0f; --mid:#a0a0a0; --pale:#494949 }
+    }
+    text { font: bold 23px sans-serif; text-anchor:middle }
+    .port { font: 21px monospace }
+    .paper { fill:var(--paper) }
+    .pale { fill:var(--pale) }
+    .trail { stroke:var(--mid); stroke-width:2; stroke-dasharray:5 6; fill:none }
+    .packet { opacity:0 }
+    :root { --motion:none }
+    #play:target { --motion:initial }
+    @media (prefers-reduced-motion:no-preference) {
+      .packet { animation:var(--motion,send) .86s ease-in-out var(--t) both }
+      .wings { animation:var(--motion,flutter) .16s steps(2) 30 }
+      .worker { animation:var(--motion,dip) 1.55s ease-in-out var(--t) 2 }
+      .update { animation:var(--motion,stamp) .55s ease-out var(--t) backwards }
+      @keyframes send {
+        0% { opacity:0; transform:translate(0,0) }
+        12%,85% { opacity:1 }
+        100% { opacity:0; transform:translate(var(--x),var(--y)) }
+      }
+      @keyframes flutter { 50% { transform:translateY(5px) scaleY(.7) } }
+      @keyframes dip { 40% { transform:translate(-8px,7px) } 75% { transform:translate(4px,-4px) } }
+      @keyframes stamp { from { opacity:0; transform:translateY(-9px) } 65% { transform:translateY(3px) } }
+    }
+  </style>
+  <defs>
+    <g id="bee" shape-rendering="crispEdges">
+      <g class="wings">
+        <path d="M3 3h5v2h2v2h1V3h2V1h5v2h1v5h-2v2H5V8H3Z"/>
+        <path class="paper" d="M4 4h3v1h2v2h1v2H6V8H4Zm9 0h1V2h3v1h1v4h-2v1h-4V6h1Z"/>
+        <path class="pale" d="M5 6h2v1h2v2H7V8H5Zm9 0h2v2h-4V7h2Z"/>
+      </g>
+      <path d="M0 12h2v-2h2V9h3V8h9v1h2V7h-1V5h2v3h1v1h1V7h1V5h2v2h-1v1h-1v2h1v5h-2v1h-4v1h-2v2h-2v-2H9v2H7v-2H5v-1H3v-2H2v-1H0Z"/>
+      <path class="paper" d="M6 10h2v2H7v3h1v1H6v-1H5v-4h1Zm5-1h3v1h-1v5h1v1h-3v-1h-1v-5h1Zm9 2h2v2h-2Z"/>
+      <path class="pale" d="M5 14h2v1H5Zm5 0h3v1h-3Zm7 0h2v1h-2Z"/>
+    </g>
+    <g id="flower" shape-rendering="crispEdges">
+      <path d="M8 8h1v8h4v-2h3v3h-2v1H9v6H8v-3H5v-1H3v-2H2v-2h3v1h2v2h1Z"/>
+      <path d="M6 0h5v3h3V2h2v4h-2v1h3v4h-4v3h-3v2H7v-3H5v1H2v-4H0V6h3V5H1V2h4v1h1Z"/>
+      <path class="paper" d="M7 1h3v4H7Zm4 4h2V4h2v1h-1v1h-3ZM2 3h2v1h2v2H4V5H2ZM1 7h4v2H1Zm11 1h4v2h-4ZM3 11h2v-1h2v1H6v1H4v1H3Zm5 0h1v4H8Zm2-1h2v1h1v2h-2v-1h-1Z"/>
+    </g>
+    <g id="bank">
+      <path d="M0 0v-9h3v3h3v-12h3v6h3v3h6v-12h3v6h3v9h6v-6h3v6h18v-9h6v6h6v-9h3v9h3v3h9v-3h6v6h18v-6h3v6h24v-3h6v3h72v3Z"/>
+      <use href="#flower" transform="translate(21 -53) scale(2.25)"/>
+      <use href="#flower" transform="translate(75 -31) scale(1.3)"/>
+    </g>
+    <g id="message">
+      <rect x="-14" y="-10" width="28" height="20" stroke="var(--paper)" stroke-width="2"/>
+      <path fill="none" stroke="var(--paper)" stroke-width="2" d="M-13-9 0 1 13-9"/>
+    </g>
+  </defs>
+  <rect class="paper" width="640" height="360"/>
+  <text x="76" y="35">Desktop</text>
+  <text x="320" y="35">Rust server</text>
+  <text x="566" y="35">Agents</text>
+  <path class="trail" d="M143 128H255M386 128H512M320 193V255"/>
+  <text class="port" x="199" y="105">HTTP</text>
+  <text class="port" x="448" y="105">MCP</text>
+  <!-- A miniature desktop graph. The lower branch appears after the write. -->
+  <g shape-rendering="crispEdges" transform="translate(9 76)">
+    <path d="M6 0H126V6H132V86H126V92H80V106H100V112H32V106H52V92H6V86H0V6H6Z"/>
+    <path class="paper" d="M7 7H125V79H7Z"/>
+    <path class="pale" d="M7 7H125V20H7Z"/>
+    <path d="M12 11h5v5h-5zm10 0h5v5h-5zm10 0h5v5h-5zM48 25h36v13H48zM19 56h34v14H19Z"/>
+    <path d="M34 56V45H64V37H68V49H38V56Z"/>
+    <g class="update" style="--t:3.1s">
+      <path d="M66 45H98V56H94V49H66ZM79 56h34v14H79Z"/>
+    </g>
+  </g>
+  <!-- Stacked hive boxes with a pitched roof, handles and a landing board. -->
+  <g transform="translate(253 59)" shape-rendering="crispEdges">
+    <path d="M0 25H11V17H25V9H42V1H92V9H109V17H123V25H134V35H125V119H134V129H115V139H103V129H31V139H19V129H0V119H9V35H0Z"/>
+    <path class="pale" d="M15 36H119V59H15ZM15 65H119V88H15ZM15 94H119V118H15Z"/>
+    <path class="paper" d="M15 36H98V59H15ZM15 65H98V88H15ZM15 94H98V118H15Z"/>
+    <path d="M41 44H73V50H41ZM41 73H73V79H41ZM40 108H74V119H40Z"/>
+    <path class="pale" d="M9 26H24V20H39V14H54V9H81V14H60V20H46V26H31V30H9Z"/>
+  </g>
+  <path class="trail" d="M634 68C599 48 568 89 598 100S652 150 612 163M511 154C484 194 543 213 560 181"/>
+  <g transform="translate(579 57)"><g class="worker" style="--t:.1s"><use href="#bee" transform="scale(-2 2)"/></g></g>
+  <g transform="translate(626 107)"><g class="worker" style="--t:.6s"><use href="#bee" transform="scale(-2.5 2.5)"/></g></g>
+  <g transform="translate(560 143)"><g class="worker" style="--t:1s"><use href="#bee" transform="scale(-2 2)"/></g></g>
+  <g transform="translate(512 128)"><use href="#message" class="packet" style="--x:-125px;--y:0px;--t:.35s"/></g>
+  <g transform="translate(320 194)"><use href="#message" class="packet" style="--x:0px;--y:66px;--t:1.15s"/></g>
+  <g transform="translate(255 128)"><use href="#message" class="packet" style="--x:-112px;--y:0px;--t:2.35s"/></g>
+  <g transform="translate(387 128)"><use href="#message" class="packet" style="--x:125px;--y:0px;--t:3.2s"/></g>
+  <g transform="translate(235 257)" shape-rendering="crispEdges">
+    <path d="M0 0H71V56H0Z"/>
+    <path class="paper" d="M5 5H66V17H5ZM5 22H66V34H5ZM5 39H66V51H5Z"/>
+    <path d="M10 8H18V14H10ZM10 25H18V31H10Z"/>
+    <path class="update" style="--t:1.95s" d="M10 42H18V48H10ZM31 42H59V48H31Z"/>
+    <path d="M99 4H127V12H170V56H99Z"/>
+    <path class="paper" d="M104 10H122V17H165V49H104Z"/>
+    <g class="update" style="--t:2.1s"><path d="M111 0H153V38H111Z"/><path class="paper" d="M116 5H148V32H116Z"/><path d="M121 11H143V15H121ZM121 19H138V23H121Z"/></g>
+    <path d="M99 26H176L170 56H99Z"/>
+    <path class="pale" d="M104 31H170L166 51H104Z"/>
+  </g>
+  <text x="269" y="345">SQLite</text><text x="371" y="345">Files</text>
+  <g shape-rendering="crispEdges">
+    <use href="#bank" y="360"/>
+    <use href="#bank" transform="translate(640 360) scale(-1 1)"/>
+    <use href="#flower" transform="translate(130 282) scale(3)"/>
+    <use href="#flower" transform="translate(510 289) scale(-2.7 2.7)"/>
+  </g>
+</svg>

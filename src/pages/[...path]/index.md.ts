@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { baseUrl, description, documents, github } from '../../lib/catalog';
 import { pagePath, pages, sections } from '../../lib/pages';
 
-type Note = Awaited<ReturnType<typeof documents>>[number];
+type Article = Awaited<ReturnType<typeof documents>>[number];
 
 export async function getStaticPaths() {
   return [
@@ -13,11 +13,12 @@ export async function getStaticPaths() {
   ];
 }
 
-function listing(section: keyof typeof sections, root: string, notes: Note[], preview: boolean) {
+function listing(section: keyof typeof sections, root: string, items: Article[], preview: boolean) {
   const { title, summary } = sections[section];
   const lines = preview ? ['## [' + title + '](' + root + '/' + section + '/)', ''] : [];
-  if (section === 'notes' && notes.length) {
-    for (const item of notes.slice(0, preview ? 3 : undefined)) {
+  const entries = items.filter(item => item.section === section);
+  if (entries.length) {
+    for (const item of entries.slice(0, preview ? 3 : undefined)) {
       lines.push('- [' + item.title + '](' + root + item.path + ') — ' + item.date + ' · ' + item.summary);
     }
   } else {
@@ -31,7 +32,7 @@ function listing(section: keyof typeof sections, root: string, notes: Note[], pr
   return [...lines, ''];
 }
 
-export const GET: APIRoute<{ item?: Note }> = async ({ params, props: { item }, site, url }) => {
+export const GET: APIRoute<{ item?: Article }> = async ({ params, props: { item }, site, url }) => {
   const root = baseUrl(url, site);
   const lines: string[] = [];
   if (item) {
@@ -43,10 +44,10 @@ export const GET: APIRoute<{ item?: Note }> = async ({ params, props: { item }, 
     const page = pages[slug];
     lines.push('# ' + page.title, '', 'Source: ' + root + pagePath(slug), '');
     if (!slug) {
-      const notes = await documents();
-      lines.push(description, '', ...listing('notes', root, notes, true), ...listing('research', root, [], true));
+      const items = await documents();
+      lines.push(description, '', ...listing('notes', root, items, true), ...listing('research', root, items, true));
     } else if (slug === 'notes' || slug === 'research') {
-      lines.push(...listing(slug, root, slug === 'notes' ? await documents() : [], false));
+      lines.push(...listing(slug, root, await documents(), false));
     }
     if ('copy' in page) lines.push(page.copy.rawContent().trim());
   }

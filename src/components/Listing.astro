@@ -1,5 +1,5 @@
 ---
-import { articles, displayDate, github } from '../lib/catalog';
+import { articles, articlePath, displayDate, github } from '../lib/catalog';
 import { sections } from '../lib/pages';
 import Icon from './Icon.astro';
 import SectionArt from './SectionArt.astro';
@@ -10,8 +10,8 @@ interface Props {
 }
 const { section, preview = false } = Astro.props;
 const notes = section === 'notes';
-const entries = notes ? await articles() : [];
-const { title, summary, copy: { Content } } = sections[section];
+const entries = (await articles()).filter(item => item.data.section === section);
+const { title, summary } = sections[section];
 const empty = entries.length === 0;
 const EntryHeading = preview ? 'h3' : 'h2';
 ---
@@ -39,33 +39,30 @@ const EntryHeading = preview ? 'h3' : 'h2';
       {empty && <p>{summary}</p>}
     </header>
   )}
-  {entries.slice(0, preview ? 3 : undefined).map(({ id, data }) => (
-    <a class="entry" href={`/notes/${id}/`}>
+  {entries.slice(0, preview ? 3 : undefined).map(entry => (
+    <a class="entry" href={articlePath(entry)}>
       <div class="meta">
-        <time datetime={data.date.toISOString()}>{displayDate(data.date)}</time>
-        <span>{data.category}</span>
+        <time datetime={entry.data.date.toISOString()}>{displayDate(entry.data.date)}</time>
+        <span>{entry.data.category}</span>
       </div>
-      <EntryHeading class="entry-title">{data.title}</EntryHeading>
-      <p>{data.summary}</p>
+      <EntryHeading class="entry-title">{entry.data.title}</EntryHeading>
+      <p>{entry.data.summary}</p>
     </a>
   ))}
-  {preview && !empty && <a class="path" href="/notes/">View all notes →</a>}
+  {preview && !empty && <a class="path" href={`/${section}/`}>View all {section} →</a>}
   {!preview && (
-    <>
-      <div class="prose"><Content /></div>
-      <div class="path">
-        {notes ? (
-          <>
-            <a href="/rss.xml">Subscribe via RSS ↗</a>
-            <a href="/research/">Research →</a>
-          </>
-        ) : (
-          <>
-            <a href={github}>Follow us on GitHub ↗</a>
-            <a href="/notes/">Notes →</a>
-          </>
-        )}
-      </div>
-    </>
+    <div class="path">
+      {notes ? (
+        <>
+          <a href="/rss.xml">Subscribe via RSS ↗</a>
+          <a href="/research/">Research →</a>
+        </>
+      ) : (
+        <>
+          <a href={github}>Follow us on GitHub ↗</a>
+          <a href="/notes/">Notes →</a>
+        </>
+      )}
+    </div>
   )}
 </section>

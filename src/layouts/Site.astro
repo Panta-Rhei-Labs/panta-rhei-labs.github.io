@@ -20,7 +20,7 @@ const root = baseUrl(Astro.url, Astro.site);
 const canonical = root + current;
 const pageTitle = title ? title + ' · Panta Rhei Labs' : 'Panta Rhei Labs · Independent AI research lab';
 const markdown = missing ? '/404.md' : current + 'index.md';
-const topics = ['AI research lab', 'continual learning', 'automated discovery'];
+const topics = ['AI research lab', 'automated discovery', 'evolution of machine intelligence'];
 const organization = {
   '@type': 'ResearchOrganization', name: 'Panta Rhei Labs', url: root + '/',
   '@id': root + '/#organization', description, knowsAbout: topics,
