@@ -1,5 +1,3 @@
-import * as notes from '../copy/notes.md';
-import * as research from '../copy/research.md';
 import * as about from '../copy/about.md';
 import * as contact from '../copy/contact.md';
 import * as privacy from '../copy/privacy.md';
@@ -8,20 +6,18 @@ import { description } from './catalog';
 export const sections = {
   notes: {
     title: 'Notes from the Frontier',
-    summary: 'Essays and field notes on how AI systems learn, reason, and change.',
-    copy: notes,
+    summary: 'Essays and field notes on the ideas and open questions behind the lab’s work.',
   },
   research: {
     title: 'Research',
-    summary: 'Our experiments and findings, with the code, models, and datasets behind them.',
-    copy: research,
+    summary: 'Experiments and findings from Panta Rhei Labs, with the code and data behind them.',
   },
 };
 
 export const info = {
   about: {
     title: 'About Panta Rhei Labs',
-    summary: 'Why Panta Rhei Labs studies how AI systems learn from experience and how to follow our work.',
+    summary: 'What Panta Rhei means, why the lab shares its work, and where to find field notes and experiments.',
     copy: about,
   },
   contact: {

@@ -11,7 +11,7 @@ interface Props {
 const { section, preview = false } = Astro.props;
 const notes = section === 'notes';
 const entries = (await articles()).filter(item => item.data.section === section);
-const { title, summary, copy: { Content } } = sections[section];
+const { title, summary } = sections[section];
 const empty = entries.length === 0;
 const EntryHeading = preview ? 'h3' : 'h2';
 ---
@@ -51,21 +51,18 @@ const EntryHeading = preview ? 'h3' : 'h2';
   ))}
   {preview && !empty && <a class="path" href={`/${section}/`}>View all {section} →</a>}
   {!preview && (
-    <>
-      <div class="prose"><Content /></div>
-      <div class="path">
-        {notes ? (
-          <>
-            <a href="/rss.xml">Subscribe via RSS ↗</a>
-            <a href="/research/">Research →</a>
-          </>
-        ) : (
-          <>
-            <a href={github}>Follow us on GitHub ↗</a>
-            <a href="/notes/">Notes →</a>
-          </>
-        )}
-      </div>
-    </>
+    <div class="path">
+      {notes ? (
+        <>
+          <a href="/rss.xml">Subscribe via RSS ↗</a>
+          <a href="/research/">Research →</a>
+        </>
+      ) : (
+        <>
+          <a href={github}>Follow us on GitHub ↗</a>
+          <a href="/notes/">Notes →</a>
+        </>
+      )}
+    </div>
   )}
 </section>

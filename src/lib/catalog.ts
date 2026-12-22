@@ -1,7 +1,7 @@
 import { boardMarkdown } from './falcon-board';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-export const description = 'An independent AI research lab exploring automated discovery, continual learning, and the evolution of machine intelligence.';
+export const description = 'An independent AI research lab exploring automated discovery and the evolution of machine intelligence.';
 export const github = 'https://github.com/Panta-Rhei-Labs';
 
 export async function articles({ includeDrafts = false } = {}) {

@@ -156,13 +156,13 @@ footer {
   letter-spacing: -.012em;
 }
 .topic span { display: block; color: var(--muted); font-size: 11px; letter-spacing: .06em; }
-.entry { display: block; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.entry { display: block; padding: 18px 0; }
+.page .entry + .entry { border-top: 1px solid var(--line); }
 .entry-title { text-wrap: balance; margin: 7px 0; font-size: clamp(18px, 2.4vw, 24px); }
 .entry p { text-wrap: pretty; color: var(--sub); letter-spacing: -.01em; }
 
 .columns .listing { display: flex; flex-direction: column; }
 .columns .topic { align-items: center; padding-bottom: 10px; }
-.columns .entry { border-bottom: none; }
 .columns .path { margin-top: auto; padding: 14px 0 24px; }
 .page { max-width: 710px; margin: auto; padding: clamp(22px, 5vw, 50px) 0; }
 .page h1 {
@@ -182,7 +182,7 @@ footer {
 .prose a:hover { text-decoration-thickness: 2px; }
 .prose pre { padding: 1em; overflow: auto; }
 .prose code { font: .83em/1.55 var(--mono); }
-.path { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 22px; }
+.path { border-top: 1px solid var(--line); padding-top: 22px; }
 
 @media (max-width: 780px) {
   .columns { grid-template-columns: 1fr; }

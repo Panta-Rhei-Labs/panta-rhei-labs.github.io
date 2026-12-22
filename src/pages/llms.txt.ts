@@ -8,7 +8,7 @@ export const GET: APIRoute = async ({ site, url }) => {
   const lines = [
     '# Panta Rhei Labs', '', '> ' + description, '',
     '## When to use this', '',
-    `- [Research](${root}/research/index.md): Use this to identify the lab’s questions about AI research agents and continual learning. “Coming soon” means there are no published results in that section.`,
+    `- [Research](${root}/research/index.md): Find experiments and results. “Coming soon” means there are no published results in that section.`,
     `- [Published articles](${root}/catalog.json): GET this JSON array to find writing by date, title or category. An empty array means no articles are published. GET the selected entry’s \`markdown\` URL to read it and cite its \`url\` HTML page.`,
     `- [Contact](${root}/contact/index.md): Use this for the current public channel for research questions and corrections.`,
     '', '## Lab', '',
